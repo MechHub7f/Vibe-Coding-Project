@@ -19,7 +19,19 @@ export async function cached<T>(
     return hit.value as T;
   }
 
-  const value = await load();
-  store.set(key, { expiresAt: Date.now() + ttlMs, value });
-  return value;
+  // Store the in-flight promise so concurrent callers share a single load
+  // instead of each triggering their own upstream fetch on a cold cache.
+  const pending = load()
+    .then((value) => {
+      store.set(key, { expiresAt: Date.now() + ttlMs, value });
+      return value;
+    })
+    .catch((error) => {
+      // Never cache a failed load; let the next caller retry.
+      store.delete(key);
+      throw error;
+    });
+
+  store.set(key, { expiresAt: Date.now() + ttlMs, value: pending });
+  return pending;
 }
