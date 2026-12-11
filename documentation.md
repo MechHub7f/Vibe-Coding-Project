@@ -160,19 +160,43 @@ vitest.config.ts  test configuration
 
 ---
 
-## Deploying
+## Deploying and remote access
 
-It is a normal Next.js app:
+It is a normal Next.js app running as a systemd service (`nh-fuel-markets.service`) behind Nginx and Cloudflare Tunnel:
 
 ```bash
-npm ci
 npm run build
-npm start
+sudo systemctl restart nh-fuel-markets
 ```
 
-Run it behind a process manager (systemd) and a web server such as Caddy or nginx
-for HTTPS. Oracle's Always Free ARM instance is a good fit. Keep the `fixtures/`
-folder as a fallback for offline demos.
+### Checking the live HTTPS URL
+
+To view the current active HTTPS link from any terminal:
+
+```bash
+npm run url
+```
+
+The systemd unit files and the Nginx config used in production live in
+`deploy/`. The public URL is written to `PUBLIC_URL.txt`, which is gitignored.
+
+### Security features implemented
+
+1. **Edge HTTPS & DDoS mitigation (Cloudflare Tunnel)**:
+   - Free, valid public TLS certificate (no browser warnings).
+   - Origin IP is masked against direct port scans.
+2. **Nginx reverse proxy & rate limiting**:
+   - `limit_req_zone` protects against DoS and scraping (rate limited with burst buffer).
+   - Connection limiting per IP (`limit_conn`).
+   - Slowloris and buffer overflow protection (strict body and header timeouts).
+   - Probe blocking for malicious scanning paths (`.env`, `.git`, `.php`, etc.).
+   - `server_tokens off;` and `poweredByHeader: false` hide server technology details.
+3. **Application security headers**:
+   - `Strict-Transport-Security` (HSTS)
+   - `X-Frame-Options: DENY` (anti-clickjacking)
+   - `X-Content-Type-Options: nosniff` (anti-MIME sniffing)
+   - `Referrer-Policy: strict-origin-when-cross-origin`
+   - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
 
 ---
 

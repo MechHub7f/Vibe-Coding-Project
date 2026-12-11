@@ -1,0 +1,28 @@
+# Cloudflare Tunnel - public HTTPS for NH Fuel & Markets
+#
+# Install:
+#   sudo cp deploy/nh-tunnel.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now nh-tunnel
+#
+# The public URL is written to PUBLIC_URL.txt in the repo root.
+# Use `npm run url` to read it.
+
+[Unit]
+Description=Cloudflare Secure HTTPS Tunnel for NH Fuel & Markets
+After=network.target nh-fuel-markets.service
+Wants=nh-fuel-markets.service
+
+[Service]
+Type=simple
+User=bwonk
+WorkingDirectory=/home/bwonk/Vibe-Coding-Project
+ExecStart=/home/bwonk/Vibe-Coding-Project/scripts/run-tunnel.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=nh-tunnel
+
+[Install]
+WantedBy=multi-user.target

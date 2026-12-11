@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
+    "url": "cat PUBLIC_URL.txt 2>/dev/null || echo 'Tunnel starting... check back in a few seconds'"
   },
   "dependencies": {
     "next": "16.4.6",

@@ -1,0 +1,32 @@
+# NH Fuel & Markets - Next.js production app
+#
+# Install:
+#   sudo cp deploy/nh-fuel-markets.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now nh-fuel-markets
+#
+# Adjust User, WorkingDirectory and the node path for the target host.
+
+[Unit]
+Description=NH Fuel & Markets Next.js App
+After=network.target
+
+[Service]
+Type=simple
+User=bwonk
+WorkingDirectory=/home/bwonk/Vibe-Coding-Project
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/local/bin/node /home/bwonk/Vibe-Coding-Project/node_modules/next/dist/bin/next start -p 3000 -H 127.0.0.1
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=nh-fuel-markets
+
+# Sandboxing
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
