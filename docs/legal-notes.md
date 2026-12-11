@@ -71,6 +71,8 @@ guidance is framed**.
 ## Fixtures
 
 Committed fixtures are static sample files. Fuel and weather fixtures are real
-captures from 2026-11-23; stock fixtures are synthetic. `scripts/fetch_stocks.py`
-can rewrite the stock fixture locally (personal use only, see above). Nothing is
-written to at runtime, and there is no rolling archive.
+captures from 2026-11-23; the committed stock fixture is a synthetic 20-symbol
+baseline. `scripts/fetch_stocks.py` writes a **gitignored** local capture
+(`fixtures/stocks.local.json`) that the app prefers at runtime; it is never
+committed (personal use only, see above). Nothing else is written to disk at
+runtime, and there is no rolling archive.

@@ -3,23 +3,17 @@ import Link from "next/link";
 import { StockRow } from "@/components/StockRow";
 import { StockStatus } from "@/components/StockStatus";
 import { getSession } from "@/lib/session";
-import { getStocksSnapshot } from "@/lib/sources/stocks";
-import type { StockQuote } from "@/lib/types";
+import { FEATURED_COUNT, getStocksSnapshot } from "@/lib/sources/stocks";
 
 export const metadata: Metadata = { title: "Stocks" };
 export const dynamic = "force-dynamic";
-
-function bySize(a: StockQuote, b: StockQuote) {
-  return (a.rank ?? 0) - (b.rank ?? 0);
-}
 
 export default async function StocksPage() {
   const stocks = await getStocksSnapshot();
   const session = getSession();
   const watchlist =
     session.kind === "guest" ? "Curated guest watchlist" : "Your watchlist";
-  const featured = stocks.quotes.filter((quote) => quote.featured);
-  const shown = (featured.length > 0 ? featured : stocks.quotes).sort(bySize);
+  const shown = stocks.quotes.slice(0, FEATURED_COUNT);
   const hiddenCount = stocks.quotes.length - shown.length;
 
   return (
@@ -35,8 +29,8 @@ export default async function StocksPage() {
       <StockStatus snapshot={stocks} />
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        {shown.map((quote) => (
-          <StockRow key={quote.symbol} quote={quote} />
+        {shown.map((quote, index) => (
+          <StockRow key={quote.symbol} quote={quote} rank={index + 1} />
         ))}
       </section>
 

@@ -5,8 +5,9 @@ the project. It intentionally over-documents. If you are a human looking for a
 friendly overview, read `documentation.md` instead.
 
 Last updated: 2026-12-11
-Status: v1 complete, typechecks, builds, all four routes serve 200.
-Deployment: Nginx + Cloudflare Tunnel, HTTPS, hardened (see `deploy/`).
+Status: v1 complete, typechecks, builds, all five routes serve 200.
+Deployment: Nginx + Cloudflare Tunnel, HTTPS, hardened (security work lives on
+`feature/secure-remote-https-access`).
 
 ---
 
@@ -101,12 +102,14 @@ These must not be violated without explicit approval:
 │   └── sources/
 │       ├── eia.ts            EIA fetch + fixture fallback
 │       ├── weather.ts        Open-Meteo fetch + fixture fallback
-│       └── stocks.ts          Fixture-only; optional local Twelve Data capture
+│       └── stocks.ts          Committed fixture, or gitignored local capture
 ├── fixtures/
 │   ├── fuel.json             Real EIA capture, 60 weekly points per series
 │   ├── weather.json          Real Open-Meteo capture, 7 days
-│   └── stocks.json           Synthetic sample data by default; rewritable by
-│                              scripts/fetch_stocks.py (local/personal use)
+│   ├── stocks.json           Committed synthetic baseline, 20 quotes × 30 days
+│   └── stocks.local.json     Optional gitignored Twelve Data capture (local only)
+├── scripts/
+│   └── fetch_stocks.py       Writes fixtures/stocks.local.json
 ├── docs/
 │   ├── data-sources.md       Free vs paid options, endpoints, series IDs
 │   └── legal-notes.md        ToS, attribution, disclaimers, privacy
@@ -133,7 +136,7 @@ No `next.config.ts` exists (removed deliberately; Next runs without it).
 
 ## 4. Rendering and request flow
 
-All four pages declare:
+All five pages declare:
 
 ```ts
 export const dynamic = "force-dynamic";
@@ -270,9 +273,10 @@ consumer displayed it.
 
 ### 6.3 Stocks — fixture-backed, synthetic by default
 
-`lib/sources/stocks.ts` performs **no network request**. It returns
-`fixtures/stocks.json`. The app labels the snapshot via `isSampleSource()`;
-synthetic data shows:
+`lib/sources/stocks.ts` performs **no network request**. It returns the
+committed `fixtures/stocks.json`, or `fixtures/stocks.local.json` when a local
+capture exists (gitignored, so it is never published). The app labels the
+snapshot via `isSampleSource()`; synthetic data shows:
 
 > Sample data for demonstration — not live market quotes.
 
@@ -286,7 +290,10 @@ personal use**, but Twelve Data's free Basic plan is **non-display** — it must
 not be deployed to the public demo. A paid/display-licensed provider (Polygon,
 Alpaca, paid Finnhub, etc.) is required before serving real quotes publicly.
 
-Curated symbols in the fixture: `SPY`, `XOM`, `CVX`, `XLE`.
+Curated symbols, largest first: `SPY`, `NVDA`, `MSFT`, `AAPL`, `AMZN`, `GOOGL`,
+`META`, `XOM`, `BRK.B`, `TSLA`, `JPM`, `WMT`, `V`, `CVX`, `XLE`, `UNH`, `COST`,
+`HD`, `PG`, `JNJ`. The first `FEATURED_COUNT` (8) appear on `/stocks`; all 20 on
+`/stocks/more`.
 
 ### 6.4 Deferred tracks
 
@@ -320,13 +327,19 @@ Committed static files. Not a rolling archive; never written at runtime.
 ### stocks.json
 
 - Synthetic, generated locally (default committed state).
-- 4 quotes × 30 weekday points, ending 2026-11-20.
-- SPY 690.4, XOM 118.2, CVX 156.7, XLE 93.1.
+- 20 quotes × 30 weekday points, ending 2026-11-20, ordered largest first.
+- SPY 690.4, NVDA 127.6, MSFT 439.8, AAPL 338.4, …, JNJ 158.9.
 - `source`: "Sample data (synthetic) — not live market quotes".
-- `python3 scripts/fetch_stocks.py` rewrites it from Twelve Data (30 daily
-  closes per symbol, `source`: "Twelve Data — delayed daily closes"). Requires
-  `npm run build` before the change is served, because the JSON is imported at
-  build time. Local/personal use only.
+
+### stocks.local.json
+
+- Optional, **gitignored**. `python3 scripts/fetch_stocks.py` writes it with 30
+  daily closes per symbol from Twelve Data (`source`: "Twelve Data — delayed
+  daily closes").
+- `lib/sources/stocks.ts` prefers it over the committed baseline; the next
+  request picks it up (no rebuild).
+- Never commit or deploy it: Twelve Data Basic is non-display. Local/personal
+  use only.
 
 If you regenerate fixtures, use a script and keep the normalized shapes above.
 Do not hand-edit prices.
@@ -512,9 +525,9 @@ export function getSession(): Session {
 - Both `force-dynamic`, sharing `StockRow` and `StockStatus`.
 - Amber banner switches between sample and delayed wording via
   `isSampleSource()`.
-- `/stocks` shows quotes flagged `featured` (8) and links to `/stocks/more`
-  when more exist; `/stocks/more` shows every quote.
-- Sorted by `rank` ascending (largest first).
+- `/stocks` shows the first `FEATURED_COUNT` (8) quotes and links to
+  `/stocks/more` when more exist; `/stocks/more` shows every quote.
+- Fixture order is the ranking (largest first); row numbers are positional.
 - Rows: rank, symbol, name · category, price, change % (2 decimals),
   `Sparkline` (hidden on mobile).
 - Source + "last close" date from the final quote point.
@@ -571,12 +584,14 @@ Mode behavior:
 | --- | --- | --- |
 | Fuel | `USE_LIVE_DATA !== "1"` or no `EIA_API_KEY` | both set |
 | Weather | `USE_LIVE_DATA !== "1"` | `USE_LIVE_DATA === "1"` |
-| Stocks | always | never (not implemented) |
+| Stocks | committed baseline, or `stocks.local.json` if present | never |
 
 On live failure, fuel and weather log a warning and return their fixture.
 
 `.gitignore` ignores `node_modules`, `.next`, `out`, `.env*` (except
-`.env.example`), `*.tsbuildinfo`, `next-env.d.ts`, logs, `.DS_Store`.
+`.env.example`), `*.tsbuildinfo`, `next-env.d.ts`, logs, `.DS_Store`,
+`fixtures/stocks.local.json`, `fixtures/*.tmp`, `PUBLIC_URL.txt`, `__pycache__/`,
+and `*.py[cod]`.
 
 ---
 
@@ -688,7 +703,8 @@ example), plus:
 ## 17. Known limitations
 
 1. Pump prices are New England regional, not a specific NH station.
-2. Stocks are synthetic sample data; no live provider.
+2. Stocks are synthetic sample data by default; an optional local Twelve Data
+   capture is non-display and must not be deployed.
 3. Year-ago and last-week lookups are index-based (`n-53`, `n-2`), assuming no
    missing weeks.
 4. No persistence, so no long-term custom history beyond what the APIs return.
@@ -723,7 +739,7 @@ example), plus:
 - If you change the prediction math, update section 8 and the `agents` findings.
 - Only `PriceChart` should be a client component. Keep everything else server.
 - Dates are ISO `YYYY-MM-DD` strings; format with `lib/format.ts` (UTC).
-- After any change: `npm run typecheck`, `npm run build`, and curl all four
+- After any change: `npm run typecheck`, `npm run build`, and curl all five
   routes.
 - Run the three-reviewer loop described in `agents/` before declaring a
   milestone done.

@@ -39,13 +39,18 @@ Open http://localhost:3000.
 
 ### Stock fixtures
 
-`python3 scripts/fetch_stocks.py` can rewrite `fixtures/stocks.json` with 30
-daily closes per symbol from Twelve Data (`TWELVE_API` in `.env.local`). Because
-the fixture is imported at build time, rebuild and restart afterwards.
+The committed `fixtures/stocks.json` is a 20-symbol **synthetic** baseline, so a
+clean clone shows the full 8-on-`/stocks`, 20-on-`/stocks/more` experience.
 
-**Twelve Data's free Basic plan is for internal, non-display use.** Do not
-deploy a capture to the public demo; use it locally, or license a provider that
-permits public display.
+`python3 scripts/fetch_stocks.py` captures 30 daily closes per symbol from Twelve
+Data into `fixtures/stocks.local.json` using `TWELVE_API` from `.env.local`. That
+file is gitignored, and `lib/sources/stocks.ts` prefers it over the committed
+baseline, so a capture stays on your machine and is never published. Pages render
+dynamically, so the next request picks it up without a rebuild.
+
+**Twelve Data's free Basic plan is for internal, non-display use.** Do not serve
+a capture on the public demo; use it locally, or license a provider that permits
+public display.
 
 Responses are cached in-process for one hour (`lib/cache.ts`), and pages render
 dynamically so live mode is always fresh. Nothing is persisted: no database, no
@@ -75,15 +80,16 @@ npm run typecheck  # TypeScript only
 ## Project structure
 
 ```
-app/                 # routes: dashboard, /fuel, /weather, /stocks
-components/          # PriceChart (fuel), Sparkline (stocks), VerdictBadge
+app/                 # dashboard, /fuel, /weather, /stocks, /stocks/more
+components/          # PriceChart, Sparkline, StockRow, StockStatus, VerdictBadge
 lib/
   config.ts          # app constants, data mode, EIA key
   cache.ts           # in-process TTL cache
   predict.ts         # fuel signal heuristic
   session.ts         # auth seam (always guest in v1)
   sources/           # eia.ts, weather.ts, stocks.ts
-fixtures/            # committed data (real EIA/Open-Meteo captures; synthetic stocks)
+fixtures/            # committed data (real EIA/Open-Meteo; synthetic stocks)
+scripts/             # fetch_stocks.py (local stock capture)
 docs/                # data-source + legal notes
 agents/              # reviewer-agent definitions + v1 findings
 ```

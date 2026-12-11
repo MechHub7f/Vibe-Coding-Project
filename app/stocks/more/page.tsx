@@ -3,18 +3,12 @@ import Link from "next/link";
 import { StockRow } from "@/components/StockRow";
 import { StockStatus } from "@/components/StockStatus";
 import { getStocksSnapshot } from "@/lib/sources/stocks";
-import type { StockQuote } from "@/lib/types";
 
 export const metadata: Metadata = { title: "All Stocks" };
 export const dynamic = "force-dynamic";
 
-function bySize(a: StockQuote, b: StockQuote) {
-  return (a.rank ?? 0) - (b.rank ?? 0);
-}
-
 export default async function AllStocksPage() {
   const stocks = await getStocksSnapshot();
-  const quotes = [...stocks.quotes].sort(bySize);
 
   return (
     <div className="space-y-6">
@@ -28,8 +22,8 @@ export default async function AllStocksPage() {
       <StockStatus snapshot={stocks} />
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        {quotes.map((quote) => (
-          <StockRow key={quote.symbol} quote={quote} />
+        {stocks.quotes.map((quote, index) => (
+          <StockRow key={quote.symbol} quote={quote} rank={index + 1} />
         ))}
       </section>
 

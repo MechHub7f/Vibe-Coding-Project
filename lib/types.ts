@@ -62,12 +62,8 @@ export type StockQuote = {
   changePct: number;
   /** Ascending by date, daily. */
   points: SeriesPoint[];
-  /** Size order, largest first. Absent in older synthetic fixtures. */
-  rank?: number;
   /** Short sector label, e.g. "Technology" or "Energy". */
-  category?: string;
-  /** Shown on the main `/stocks` page when true. */
-  featured?: boolean;
+  category: string;
 };
 
 export type StocksSnapshot = {

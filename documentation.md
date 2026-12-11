@@ -84,7 +84,7 @@ guarantee.
 | --- | --- | --- |
 | Gasoline & diesel | U.S. EIA | New England (PADD 1A) weekly averages |
 | Weather | Open-Meteo | Free, CC BY 4.0; attribution in the footer |
-| Stocks | Sample data | No live provider in v1 |
+| Stocks | Synthetic sample by default; optional local Twelve Data capture | 20 symbols; a capture stays gitignored and local-only |
 
 Pump prices are regional averages for New England, not a specific station. There
 is no free source for NH state-level daily pump prices, so the app does not
@@ -95,14 +95,15 @@ pretend to have one.
 ## Sample vs live data
 
 - **Default:** the app uses files in `fixtures/`. Fuel and weather are real
-  captures from 2026-11-23; stocks are generated sample data.
+  captures from 2026-11-23; stocks are a 20-symbol generated sample.
 - **Live:** set `USE_LIVE_DATA=1` and add `EIA_API_KEY` to `.env.local`. Fuel and
   weather then fetch from the real APIs. Stocks stay as sample data because live
   quotes need a provider whose license allows public display.
-- **Stock fixtures:** `python3 scripts/fetch_stocks.py` can rewrite
-  `fixtures/stocks.json` from Twelve Data using `TWELVE_API` in `.env.local`
-  (gitignored). Rebuild and restart afterwards (`npm run build`, then restart the
-  app service); the page then labels the result "Delayed" instead of "Sample
+- **Stock fixtures:** the committed `fixtures/stocks.json` is a synthetic
+  20-symbol baseline. `python3 scripts/fetch_stocks.py` captures Twelve Data
+  closes into `fixtures/stocks.local.json` (gitignored) using `TWELVE_API` in
+  `.env.local`. The app prefers the local file when it exists, so the result is
+  not published or committed; the page labels it "Delayed" instead of "Sample
   data". **Twelve Data's free tier is non-display: use this locally, not for the
   public demo.**
 
