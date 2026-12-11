@@ -636,6 +636,8 @@ Recommended on the VPS:
 - Caddy or nginx in front for TLS.
 - Oracle Always Free ARM (Ampere A1) is a good fit.
 - Keep `fixtures/` deployed as an offline demo fallback.
+- Do **not** deploy `fixtures/stocks.local.json`; with it absent, the app serves
+  the synthetic baseline. Keep a real capture outside the deployed tree.
 - With `USE_LIVE_DATA=1`, pages are dynamic, so no rebuild is needed when data
   changes.
 
