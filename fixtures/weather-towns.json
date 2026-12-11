@@ -253,5 +253,311 @@
     ],
     "source": "Open-Meteo",
     "retrievedAt": "2026-12-11T22:42:05.642Z"
+  },
+  "nashua": {
+    "location": "Nashua, NH",
+    "currentTempF": 38,
+    "currentCondition": "Clear",
+    "days": [
+      {
+        "date": "2026-12-11",
+        "maxF": 46,
+        "minF": 27,
+        "precipProb": 2
+      },
+      {
+        "date": "2026-12-12",
+        "maxF": 44,
+        "minF": 28,
+        "precipProb": 1
+      },
+      {
+        "date": "2026-12-13",
+        "maxF": 50,
+        "minF": 27,
+        "precipProb": 2
+      },
+      {
+        "date": "2026-12-14",
+        "maxF": 59,
+        "minF": 39,
+        "precipProb": 96
+      },
+      {
+        "date": "2026-12-15",
+        "maxF": 63,
+        "minF": 40,
+        "precipProb": 96
+      },
+      {
+        "date": "2026-12-16",
+        "maxF": 41,
+        "minF": 34,
+        "precipProb": 32
+      },
+      {
+        "date": "2026-12-17",
+        "maxF": 40,
+        "minF": 30,
+        "precipProb": 13
+      }
+    ],
+    "source": "Open-Meteo",
+    "retrievedAt": "2026-12-11T22:54:10.964Z"
+  },
+  "dover": {
+    "location": "Dover, NH",
+    "currentTempF": 34,
+    "currentCondition": "Clear",
+    "days": [
+      {
+        "date": "2026-12-11",
+        "maxF": 43,
+        "minF": 28,
+        "precipProb": 2
+      },
+      {
+        "date": "2026-12-12",
+        "maxF": 42,
+        "minF": 26,
+        "precipProb": 3
+      },
+      {
+        "date": "2026-12-13",
+        "maxF": 48,
+        "minF": 24,
+        "precipProb": 2
+      },
+      {
+        "date": "2026-12-14",
+        "maxF": 56,
+        "minF": 38,
+        "precipProb": 95
+      },
+      {
+        "date": "2026-12-15",
+        "maxF": 63,
+        "minF": 41,
+        "precipProb": 95
+      },
+      {
+        "date": "2026-12-16",
+        "maxF": 44,
+        "minF": 33,
+        "precipProb": 38
+      },
+      {
+        "date": "2026-12-17",
+        "maxF": 39,
+        "minF": 28,
+        "precipProb": 13
+      }
+    ],
+    "source": "Open-Meteo",
+    "retrievedAt": "2026-12-11T22:54:11.078Z"
+  },
+  "laconia": {
+    "location": "Laconia, NH",
+    "currentTempF": 32,
+    "currentCondition": "Clear",
+    "days": [
+      {
+        "date": "2026-12-11",
+        "maxF": 38,
+        "minF": 23,
+        "precipProb": 3
+      },
+      {
+        "date": "2026-12-12",
+        "maxF": 34,
+        "minF": 29,
+        "precipProb": 3
+      },
+      {
+        "date": "2026-12-13",
+        "maxF": 42,
+        "minF": 28,
+        "precipProb": 5
+      },
+      {
+        "date": "2026-12-14",
+        "maxF": 52,
+        "minF": 32,
+        "precipProb": 98
+      },
+      {
+        "date": "2026-12-15",
+        "maxF": 57,
+        "minF": 35,
+        "precipProb": 98
+      },
+      {
+        "date": "2026-12-16",
+        "maxF": 36,
+        "minF": 28,
+        "precipProb": 40
+      },
+      {
+        "date": "2026-12-17",
+        "maxF": 32,
+        "minF": 25,
+        "precipProb": 14
+      }
+    ],
+    "source": "Open-Meteo",
+    "retrievedAt": "2026-12-11T22:54:11.186Z"
+  },
+  "plymouth": {
+    "location": "Plymouth, NH",
+    "currentTempF": 33,
+    "currentCondition": "Clear",
+    "days": [
+      {
+        "date": "2026-12-11",
+        "maxF": 43,
+        "minF": 20,
+        "precipProb": 3
+      },
+      {
+        "date": "2026-12-12",
+        "maxF": 38,
+        "minF": 30,
+        "precipProb": 2
+      },
+      {
+        "date": "2026-12-13",
+        "maxF": 42,
+        "minF": 27,
+        "precipProb": 6
+      },
+      {
+        "date": "2026-12-14",
+        "maxF": 54,
+        "minF": 33,
+        "precipProb": 99
+      },
+      {
+        "date": "2026-12-15",
+        "maxF": 61,
+        "minF": 38,
+        "precipProb": 99
+      },
+      {
+        "date": "2026-12-16",
+        "maxF": 38,
+        "minF": 31,
+        "precipProb": 38
+      },
+      {
+        "date": "2026-12-17",
+        "maxF": 34,
+        "minF": 28,
+        "precipProb": 14
+      }
+    ],
+    "source": "Open-Meteo",
+    "retrievedAt": "2026-12-11T22:54:11.297Z"
+  },
+  "hanover": {
+    "location": "Hanover, NH",
+    "currentTempF": 34,
+    "currentCondition": "Clear",
+    "days": [
+      {
+        "date": "2026-12-11",
+        "maxF": 42,
+        "minF": 24,
+        "precipProb": 3
+      },
+      {
+        "date": "2026-12-12",
+        "maxF": 38,
+        "minF": 30,
+        "precipProb": 1
+      },
+      {
+        "date": "2026-12-13",
+        "maxF": 45,
+        "minF": 27,
+        "precipProb": 1
+      },
+      {
+        "date": "2026-12-14",
+        "maxF": 56,
+        "minF": 33,
+        "precipProb": 98
+      },
+      {
+        "date": "2026-12-15",
+        "maxF": 61,
+        "minF": 37,
+        "precipProb": 98
+      },
+      {
+        "date": "2026-12-16",
+        "maxF": 39,
+        "minF": 31,
+        "precipProb": 33
+      },
+      {
+        "date": "2026-12-17",
+        "maxF": 35,
+        "minF": 29,
+        "precipProb": 12
+      }
+    ],
+    "source": "Open-Meteo",
+    "retrievedAt": "2026-12-11T22:54:11.413Z"
+  },
+  "durham": {
+    "location": "Durham, NH",
+    "currentTempF": 35,
+    "currentCondition": "Clear",
+    "days": [
+      {
+        "date": "2026-12-11",
+        "maxF": 44,
+        "minF": 28,
+        "precipProb": 2
+      },
+      {
+        "date": "2026-12-12",
+        "maxF": 42,
+        "minF": 27,
+        "precipProb": 3
+      },
+      {
+        "date": "2026-12-13",
+        "maxF": 48,
+        "minF": 25,
+        "precipProb": 2
+      },
+      {
+        "date": "2026-12-14",
+        "maxF": 56,
+        "minF": 38,
+        "precipProb": 95
+      },
+      {
+        "date": "2026-12-15",
+        "maxF": 63,
+        "minF": 41,
+        "precipProb": 95
+      },
+      {
+        "date": "2026-12-16",
+        "maxF": 44,
+        "minF": 33,
+        "precipProb": 38
+      },
+      {
+        "date": "2026-12-17",
+        "maxF": 39,
+        "minF": 28,
+        "precipProb": 13
+      }
+    ],
+    "source": "Open-Meteo",
+    "retrievedAt": "2026-12-11T22:54:11.559Z"
   }
 }

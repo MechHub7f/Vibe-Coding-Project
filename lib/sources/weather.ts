@@ -64,10 +64,12 @@ function fixtureFor(town: Town): WeatherSnapshot {
   return towns[town.id] ?? (weatherFixture as WeatherSnapshot);
 }
 
-async function fetchForecast(town: Town): Promise<WeatherSnapshot> {
+type Place = { name: string; latitude: number; longitude: number };
+
+async function fetchForecast(place: Place): Promise<WeatherSnapshot> {
   const url = new URL(OPEN_METEO_URL);
-  url.searchParams.set("latitude", String(town.latitude));
-  url.searchParams.set("longitude", String(town.longitude));
+  url.searchParams.set("latitude", String(place.latitude));
+  url.searchParams.set("longitude", String(place.longitude));
   url.searchParams.set("current", "temperature_2m,weather_code");
   url.searchParams.set(
     "daily",
@@ -99,7 +101,7 @@ async function fetchForecast(town: Town): Promise<WeatherSnapshot> {
   }));
 
   return {
-    location: town.name,
+    location: place.name,
     currentTempF: Math.round(json.current?.temperature_2m ?? days[0]?.maxF ?? 0),
     currentCondition: codeLabel(json.current?.weather_code),
     days,
@@ -126,6 +128,31 @@ export async function getWeatherSnapshot(
         error,
       );
       return fixtureFor(town);
+    }
+  });
+}
+
+/**
+ * Forecast for an arbitrary geocoded point (town search results).
+ *
+ * Open-Meteo needs no API key, so this path always attempts a live fetch —
+ * that is what makes town search work on the fixtures-first public demo.
+ * There is no fixture for an arbitrary point, so a failure returns `null`
+ * and the page falls back to the default town with a visible note.
+ */
+export async function getWeatherSnapshotForCoords(
+  latitude: number,
+  longitude: number,
+  label: string,
+): Promise<WeatherSnapshot | null> {
+  const key = `weather:coords:${latitude.toFixed(3)},${longitude.toFixed(3)}`;
+
+  return cached(key, DATA_TTL_MS, async () => {
+    try {
+      return await fetchForecast({ name: label, latitude, longitude });
+    } catch (error) {
+      console.warn(`Open-Meteo fetch failed for ${label} (${latitude}, ${longitude}).`, error);
+      return null;
     }
   });
 }
