@@ -19,5 +19,8 @@ next-env.d.ts
 # logs
 npm-debug.log*
 
+# runtime url
+PUBLIC_URL.txt
+
 # os
 .DS_Store
