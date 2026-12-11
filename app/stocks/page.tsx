@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Sparkline } from "@/components/Sparkline";
 import { pct, shortDate, usd } from "@/lib/format";
 import { getSession } from "@/lib/session";
-import { getStocksSnapshot } from "@/lib/sources/stocks";
+import { getStocksSnapshot, isSampleSource } from "@/lib/sources/stocks";
 import type { StockQuote } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Stocks" };
@@ -40,6 +40,7 @@ export default async function StocksPage() {
   const lastPoint =
     stocks.quotes[0]?.points.at(-1)?.date ?? stocks.retrievedAt;
   const asOf = shortDate(lastPoint);
+  const isSample = isSampleSource(stocks.source);
 
   return (
     <div className="space-y-6">
@@ -52,7 +53,9 @@ export default async function StocksPage() {
       </header>
 
       <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        Sample data for demonstration — not live market quotes.
+        {isSample
+          ? "Sample data for demonstration — not live market quotes."
+          : "Delayed daily closes for context only — not live market quotes."}
       </div>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

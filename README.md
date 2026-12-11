@@ -8,7 +8,8 @@ public and read-only; accounts are scaffolded for a later version.
 - **Gasoline** and **diesel** — New England (PADD 1A) weekly retail prices, with a
   short-term "good time to fill up?" signal.
 - **Weather** — current conditions and a 7-day outlook for Concord, NH.
-- **Stocks** — a curated watchlist using clearly labeled **sample data**.
+- **Stocks** — a curated watchlist using clearly labeled **sample data** by
+  default (see "Stock fixtures" below before swapping in a real feed).
 
 Predictions are simple, short-horizon heuristics (recent average + trend), not
 guarantees. See `lib/predict.ts`.
@@ -34,6 +35,16 @@ Open http://localhost:3000.
   sample data because live quotes need a provider whose license permits public
   display (see `docs/data-sources.md`). Each source falls back to its fixture on
   failure.
+
+### Stock fixtures
+
+`python3 scripts/fetch_stocks.py` can rewrite `fixtures/stocks.json` with 30
+daily closes per symbol from Twelve Data (`TWELVE_API` in `.env.local`). Because
+the fixture is imported at build time, rebuild and restart afterwards.
+
+**Twelve Data's free Basic plan is for internal, non-display use.** Do not
+deploy a capture to the public demo; use it locally, or license a provider that
+permits public display.
 
 Responses are cached in-process for one hour (`lib/cache.ts`), and pages render
 dynamically so live mode is always fresh. Nothing is persisted: no database, no

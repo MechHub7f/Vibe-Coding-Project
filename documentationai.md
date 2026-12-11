@@ -4,8 +4,9 @@ This file is for AI agents and developers who need the complete, precise state o
 the project. It intentionally over-documents. If you are a human looking for a
 friendly overview, read `documentation.md` instead.
 
-Last updated: 2026-11-23
+Last updated: 2026-12-11
 Status: v1 complete, typechecks, builds, all four routes serve 200.
+Deployment: Nginx + Cloudflare Tunnel, HTTPS, hardened (see `deploy/`).
 
 ---
 
@@ -40,7 +41,8 @@ A New Hampshire-focused web dashboard that aggregates:
 1. Gasoline prices (New England / PADD 1A, weekly, EIA)
 2. Diesel prices (New England / PADD 1A, weekly, EIA)
 3. Weather (Concord, NH, 7-day forecast, Open-Meteo)
-4. Stocks (curated watchlist, **synthetic sample data** in v1)
+4. Stocks (curated watchlist, **synthetic sample data**; an optional local
+   Twelve Data capture can replace the fixture — non-display license)
 
 It produces a short-horizon heuristic signal for gasoline and diesel only.
 
@@ -98,11 +100,12 @@ These must not be violated without explicit approval:
 │   └── sources/
 │       ├── eia.ts            EIA fetch + fixture fallback
 │       ├── weather.ts        Open-Meteo fetch + fixture fallback
-│       └── stocks.ts          Fixture-only (no live provider in v1)
+│       └── stocks.ts          Fixture-only; optional local Twelve Data capture
 ├── fixtures/
 │   ├── fuel.json             Real EIA capture, 60 weekly points per series
 │   ├── weather.json          Real Open-Meteo capture, 7 days
-│   └── stocks.json           Synthetic sample data, 4 quotes × 30 days
+│   └── stocks.json           Synthetic sample data by default; rewritable by
+│                              scripts/fetch_stocks.py (local/personal use)
 ├── docs/
 │   ├── data-sources.md       Free vs paid options, endpoints, series IDs
 │   └── legal-notes.md        ToS, attribution, disclaimers, privacy
@@ -110,7 +113,7 @@ These must not be violated without explicit approval:
 │   ├── agent-1-sanity.md
 │   ├── agent-2-simplicity.md
 │   └── agent-3-guidelines.md
-├── .env.example              USE_LIVE_DATA, EIA_API_KEY
+├── .env.example              USE_LIVE_DATA, EIA_API_KEY, TWELVE_API
 ├── .gitignore                Ignores node_modules, .next, .env*, etc.
 ├── package.json
 ├── tsconfig.json
@@ -264,17 +267,23 @@ consumer displayed it.
 - WMO weather codes are mapped to short labels via a local `WEATHER_CODES` table.
 - Post-processing: round temps and precip to integers.
 
-### 6.3 Stocks — sample data only in v1
+### 6.3 Stocks — fixture-backed, synthetic by default
 
 `lib/sources/stocks.ts` performs **no network request**. It returns
-`fixtures/stocks.json`.
-
-Reason: displaying a provider's quotes on a public page is redistribution.
-Stooq's terms forbid it; Yahoo/Google scraping violates their ToS. A licensed
-provider (Polygon, Alpaca, paid Finnhub, etc.) is required before going live.
-The Stocks page carries a visible amber banner:
+`fixtures/stocks.json`. The app labels the snapshot via `isSampleSource()`;
+synthetic data shows:
 
 > Sample data for demonstration — not live market quotes.
+
+and a real capture shows "Delayed daily closes for context only", with Twelve
+Data linked in the footer.
+
+Reason: displaying a provider's quotes on a public page is redistribution.
+Stooq's terms forbid it; Yahoo/Google scraping violates their ToS.
+`scripts/fetch_stocks.py` can capture Twelve Data daily closes for **local,
+personal use**, but Twelve Data's free Basic plan is **non-display** — it must
+not be deployed to the public demo. A paid/display-licensed provider (Polygon,
+Alpaca, paid Finnhub, etc.) is required before serving real quotes publicly.
 
 Curated symbols in the fixture: `SPY`, `XOM`, `CVX`, `XLE`.
 
@@ -309,10 +318,14 @@ Committed static files. Not a rolling archive; never written at runtime.
 
 ### stocks.json
 
-- Synthetic, generated locally.
+- Synthetic, generated locally (default committed state).
 - 4 quotes × 30 weekday points, ending 2026-11-20.
 - SPY 690.4, XOM 118.2, CVX 156.7, XLE 93.1.
 - `source`: "Sample data (synthetic) — not live market quotes".
+- `python3 scripts/fetch_stocks.py` rewrites it from Twelve Data (30 daily
+  closes per symbol, `source`: "Twelve Data — delayed daily closes"). Requires
+  `npm run build` before the change is served, because the JSON is imported at
+  build time. Local/personal use only.
 
 If you regenerate fixtures, use a script and keep the normalized shapes above.
 Do not hand-edit prices.
@@ -529,6 +542,7 @@ export function getSession(): Session {
 ```
 USE_LIVE_DATA=0
 EIA_API_KEY=
+TWELVE_API=
 ```
 
 `lib/config.ts`:
@@ -612,7 +626,9 @@ Recommended on the VPS:
 - Non-commercial use only.
 - Attribution: EIA (linked), Open-Meteo (linked + CC BY 4.0 license linked +
   "values rounded"), stocks labeled synthetic.
-- Market data: sample only in v1, so no real-time redistribution.
+- Market data: synthetic sample by default, so the public demo has no
+  redistribution issue. The optional Twelve Data capture is non-display and
+  must stay local; do not deploy it publicly.
 - No "buy this stock" language. Fuel signals are heuristics with a standing
   "not a guarantee / not financial or investment advice" disclaimer.
 - No personal data collected in v1 (guest only).

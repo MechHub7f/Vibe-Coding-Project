@@ -78,6 +78,19 @@ permit it:
 If you add a licensed provider, fetch in `lib/sources/stocks.ts` and return the
 existing `StocksSnapshot` shape.
 
+`scripts/fetch_stocks.py` is an offline capture helper: it reads `TWELVE_API`
+from the environment or `.env.local` (gitignored), pulls 30 daily closes per
+symbol from Twelve Data, and rewrites `fixtures/stocks.json` with the correct
+`source` and `retrievedAt`. Because the fixture is imported at build time, run
+`npm run build` and restart the app afterwards.
+
+**License limit:** Twelve Data's free Basic plan (800 requests/day, 8/min) is for
+**internal, non-display use**; public website/app display requires a paid plan.
+Use the capture locally (personal use) only. Do **not** deploy it to the public
+demo — keep the synthetic fixture there, or license a provider that permits
+public display. The app labels a capture "Delayed" and links Twelve Data in the
+footer, but labelling does not grant display rights.
+
 ## Adding the deferred tracks later
 
 All four deferred energy tracks are also EIA series, so `lib/sources/eia.ts` can

@@ -5,7 +5,8 @@ A simple New Hampshire dashboard for fuel prices, weather, and markets.
 - **Gasoline** and **diesel** — New England weekly retail prices, with a
   short-term "good time to fill up?" read.
 - **Weather** — current conditions and a 7-day outlook for Concord, NH.
-- **Stocks** — a small curated watchlist using clearly labeled sample data.
+- **Stocks** — a small curated watchlist; sample data by default, with an
+  optional local Twelve Data capture (see the stock-fixtures note below).
 
 Guest mode only: anyone with the link can view it. Accounts are planned for a
 later version.
@@ -51,8 +52,9 @@ card links to its detail page.
 cards with highs, lows, and precipitation chance.
 
 **Stocks (`/stocks`)** — a curated list (SPY, XOM, CVX, XLE) with price, daily
-change, and a small trend line. **This is sample data**, not live quotes — the
-page says so.
+change, and a small trend line. **This is sample data** by default, not live
+quotes, and the page says so. See the stock-fixtures note for the local capture
+option.
 
 ---
 
@@ -96,6 +98,12 @@ pretend to have one.
 - **Live:** set `USE_LIVE_DATA=1` and add `EIA_API_KEY` to `.env.local`. Fuel and
   weather then fetch from the real APIs. Stocks stay as sample data because live
   quotes need a provider whose license allows public display.
+- **Stock fixtures:** `python3 scripts/fetch_stocks.py` can rewrite
+  `fixtures/stocks.json` from Twelve Data using `TWELVE_API` in `.env.local`
+  (gitignored). Rebuild and restart afterwards (`npm run build`, then restart the
+  app service); the page then labels the result "Delayed" instead of "Sample
+  data". **Twelve Data's free tier is non-display: use this locally, not for the
+  public demo.**
 
 If a live fetch fails, the app logs a warning and falls back to the saved data so
 a demo never breaks.
@@ -136,7 +144,8 @@ folder as a fallback for offline demos.
 Current limits:
 - New England regional fuel prices, not station-level.
 - No accounts yet.
-- Stocks are sample data.
+- Stocks are synthetic sample data unless a local Twelve Data capture was run
+  (personal use only; the public demo keeps the synthetic fixture).
 - No saved history beyond what the sources return.
 
 Planned for v2:
@@ -151,7 +160,8 @@ Planned for v2:
 Official APIs only, non-commercial use, with attribution:
 - **EIA** — public-domain U.S. government data.
 - **Open-Meteo** — CC BY 4.0 (linked in the footer).
-- **Stocks** — synthetic sample data, labeled.
+- **Stocks** — synthetic sample data, labeled. A local Twelve Data capture is
+  delayed and non-commercial; it is not deployed publicly.
 
 Prices and signals are informational and may be delayed. Signals are heuristics,
 not guarantees. Nothing here is financial or investment advice.

@@ -3,7 +3,7 @@ import { VerdictBadge } from "@/components/VerdictBadge";
 import { earliestDate, pct, shortDate, usd } from "@/lib/format";
 import { predictFuel } from "@/lib/predict";
 import { getFuelSnapshot } from "@/lib/sources/eia";
-import { getStocksSnapshot } from "@/lib/sources/stocks";
+import { getStocksSnapshot, isSampleSource } from "@/lib/sources/stocks";
 import { getWeatherSnapshot } from "@/lib/sources/weather";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +22,7 @@ export default async function HomePage() {
   const diesel = predictFuel(fuel.diesel);
   const topStock = stocks.quotes[0];
   const stockUp = topStock ? topStock.changePct >= 0 : false;
+  const stocksSample = isSampleSource(stocks.source);
   const fuelAsOf = shortDate(
     earliestDate(
       [fuel.gasoline.points.at(-1)?.date, fuel.diesel.points.at(-1)?.date],
@@ -84,7 +85,9 @@ export default async function HomePage() {
         <Link href="/stocks" className={CARD}>
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-sm font-medium text-slate-500">Stocks</h2>
-            <span className="text-xs text-slate-400">Sample data</span>
+            <span className="text-xs text-slate-400">
+              {stocksSample ? "Sample data" : "Delayed"}
+            </span>
           </div>
           <p className="mt-2 text-3xl font-semibold tracking-tight">
             {topStock ? usd(topStock.price) : "—"}
