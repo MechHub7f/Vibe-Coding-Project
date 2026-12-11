@@ -326,9 +326,12 @@ Committed static files. Not a rolling archive; never written at runtime.
 
 ### stocks.json
 
-- Synthetic, generated locally (default committed state).
+- Synthetic, generated offline by `scripts/gen_stock_fixture.py` (default
+  committed state). No provider closes are used as seeds.
 - 20 quotes × 30 weekday points, ending 2026-11-20, ordered largest first.
-- SPY 690.4, NVDA 127.6, MSFT 439.8, AAPL 338.4, …, JNJ 158.9.
+- SPY 683.68, NVDA 126.72, MSFT 388.24, AAPL 350.93, …, JNJ 158.33.
+- Regenerated offline with `python3 scripts/gen_stock_fixture.py` (seeded random
+  walks over hand-picked start prices; it never reads a provider capture).
 - `source`: "Sample data (synthetic) — not live market quotes".
 
 ### stocks.local.json

@@ -53,9 +53,10 @@ render dynamically, so the next request picks it up without a rebuild.
 a capture on the public demo; use it locally, or license a provider that permits
 public display.
 
-Responses are cached in-process for one hour (`lib/cache.ts`), and pages render
-dynamically so live mode is always fresh. Nothing is persisted: no database, no
-rolling history, no background jobs.
+Fuel and weather responses are cached in-process for one hour (`lib/cache.ts`);
+stocks are fixture-backed and deduped per request with React `cache()`. Pages
+render dynamically so live mode is always fresh. Nothing is persisted: no
+database, no rolling history, no background jobs.
 
 ## Stock data
 

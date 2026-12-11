@@ -14,6 +14,12 @@ export const metadata: Metadata = {
     "New England (PADD 1A) fuel prices, weather, and markets for New Hampshire.",
 };
 
+/**
+ * The footer labels the stock source, which is read at request time. Keeping
+ * the layout dynamic stops a build from baking one label into `/_not-found`.
+ */
+export const dynamic = "force-dynamic";
+
 const NAV = [
   { href: "/", label: "Dashboard" },
   { href: "/fuel", label: "Fuel" },

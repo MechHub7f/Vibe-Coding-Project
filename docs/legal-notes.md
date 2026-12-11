@@ -16,8 +16,9 @@ guidance is framed**.
   ban. Educational use does not override ToS.
 - **Non-commercial.** Free API tiers are generally licensed for
   personal/non-commercial use. No ads, no paid access.
-- **Rate limits.** Responses are cached (`lib/cache.ts`) with a one-hour TTL so we
-  do not hammer providers.
+- **Rate limits.** Fuel and weather responses are cached (`lib/cache.ts`) with a
+  one-hour TTL so we do not hammer providers; stocks are served from a fixture
+  and are not fetched at request time.
 - **Stooq is not used.** Its terms forbid redistribution.
   `lib/sources/stocks.ts` serves clearly labeled sample data instead.
 - **Twelve Data (optional fixture capture).** The free Basic plan is for

@@ -17,6 +17,7 @@ per symbol, paced to stay inside the rate limit.
 """
 
 import json
+import math
 import os
 import sys
 import time
@@ -111,7 +112,7 @@ def fetch_series(symbol: str, key: str) -> tuple[float, float, list[dict]]:
     if data.get("status") == "error":
         raise RuntimeError(f"{symbol}: {data.get('message', 'API error')}")
 
-    values = data.get("values") or []
+    values = (data.get("values") or [])[-DAYS:]
     if len(values) < DAYS:
         raise RuntimeError(
             f"{symbol}: expected {DAYS} daily closes, got {len(values)}; "
@@ -125,6 +126,9 @@ def fetch_series(symbol: str, key: str) -> tuple[float, float, list[dict]]:
         ]
     except (KeyError, TypeError, ValueError):
         raise RuntimeError(f"{symbol}: malformed row in API response") from None
+
+    if not all(math.isfinite(point["value"]) for point in points):
+        raise RuntimeError(f"{symbol}: non-finite close in API response")
 
     price = points[-1]["value"]
     previous = points[-2]["value"]
