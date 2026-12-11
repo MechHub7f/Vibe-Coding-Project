@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { WeatherSearch } from "@/components/WeatherSearch";
-import { DEFAULT_TOWN_ID, NH_TOWNS, findTown } from "@/lib/config";
+import { DEFAULT_TOWN_ID, findTown } from "@/lib/config";
 import { shortDate, weekday } from "@/lib/format";
 import { getWeatherSnapshot, getWeatherSnapshotForCoords } from "@/lib/sources/weather";
 import { parseWeatherParams } from "@/lib/weather-search";
@@ -47,81 +46,59 @@ export default async function WeatherPage({
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Weather</h1>
-        <p className="mt-2 text-slate-600">
-          Current conditions and a 7-day outlook for {heading}.
-        </p>
-      </header>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <WeatherSearch activeTownId={coords ? "" : town.id} />
+      <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <WeatherSearch />
       </section>
-
-      <nav aria-label="Choose a town" className="flex flex-wrap gap-2">
-        {NH_TOWNS.map((entry) => {
-          const active = !coords && entry.id === town.id;
-          return (
-            <Link
-              key={entry.id}
-              href={`/weather?town=${entry.id}`}
-              aria-current={active ? "page" : undefined}
-              className={
-                active
-                  ? "rounded-full border border-slate-900 bg-slate-900 px-4 py-1.5 text-sm font-medium text-white"
-                  : "rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm text-slate-600 hover:text-slate-900"
-              }
-            >
-              {entry.shortLabel}
-            </Link>
-          );
-        })}
-      </nav>
 
       {notice && (
         <p
           role="status"
-          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"
+          className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-sm text-amber-800"
         >
           {notice}
         </p>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+        <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+          {coords ? `Live — ${heading}` : heading}
+        </p>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm text-slate-500">{weather.location}</p>
-            <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
-            <p className="mt-1 text-5xl font-semibold tracking-tight">
-              {weather.currentTempF}°F
+            <p className="text-6xl font-semibold tracking-tight text-slate-900">
+              {weather.currentTempF}°
             </p>
-            <p className="mt-1 text-slate-600">{weather.currentCondition}</p>
+            <p className="mt-1.5 text-base text-slate-600">
+              {weather.currentCondition}
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Colder days generally mean higher heating demand.
+          <p className="max-w-xs text-xs text-slate-500">
+            {subtitle}. Colder days generally mean higher heating demand.
           </p>
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
         {weather.days.map((day) => (
           <div
             key={day.date}
-            className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm"
+            className="rounded-xl border border-slate-100 bg-white px-3 py-3.5 text-center shadow-sm"
           >
-            <p className="text-xs font-medium text-slate-500">
+            <p className="text-xs font-medium text-slate-400">
               {weekday(day.date)}
             </p>
-            <p className="mt-2 text-xl font-semibold">{day.maxF}°</p>
+            <p className="mt-2 text-xl font-semibold text-slate-800">
+              {day.maxF}°
+            </p>
             <p className="text-sm text-slate-500">{day.minF}°</p>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-1.5 text-2xs text-slate-400">
               {day.precipProb}% precip
             </p>
           </div>
         ))}
       </section>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-400">
         Source: {weather.source} · as of {asOf}.
       </p>
     </div>

@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { matchTowns, type GeocodeResponse, type GeoPlace } from "@/lib/weather-search";
+import { matchTowns } from "@/lib/weather-search";
+import type { GeoPlace, GeocodeResponse } from "@/lib/weather-search";
 
 type Suggestion = {
   key: string;
   label: string;
   sublabel: string;
   href: string;
-  active: boolean;
 };
 
 const DEBOUNCE_MS = 300;
@@ -20,7 +20,7 @@ const DEBOUNCE_MS = 300;
  * only). When that lookup is unreachable the list simply stays curated, so
  * the box never breaks or shows an empty dead-end.
  */
-export function WeatherSearch({ activeTownId }: { activeTownId: string }) {
+export function WeatherSearch() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -65,7 +65,6 @@ export function WeatherSearch({ activeTownId }: { activeTownId: string }) {
       label: town.name,
       sublabel: town.region,
       href: `/weather?town=${town.id}`,
-      active: town.id === activeTownId,
     })),
     ...places
       .filter((place) => !localLabels.has(place.name.toLowerCase()))
@@ -74,7 +73,6 @@ export function WeatherSearch({ activeTownId }: { activeTownId: string }) {
         label: `${place.name}, NH`,
         sublabel: "New Hampshire",
         href: `/weather?lat=${place.latitude}&lon=${place.longitude}&label=${encodeURIComponent(`${place.name}, NH`)}`,
-        active: false,
       })),
   ].slice(0, 8);
 
@@ -86,8 +84,11 @@ export function WeatherSearch({ activeTownId }: { activeTownId: string }) {
 
   return (
     <div className="relative">
-      <label htmlFor="town-search" className="text-xs font-medium text-slate-500">
-        Search any New Hampshire town
+      <label
+        htmlFor="town-search"
+        className="text-sm font-medium text-slate-700"
+      >
+        Search for your town:
       </label>
       <input
         id="town-search"
@@ -102,30 +103,30 @@ export function WeatherSearch({ activeTownId }: { activeTownId: string }) {
           if (event.key === "Escape") setOpen(false);
           if (event.key === "Enter" && suggestions[0]) choose(suggestions[0]);
         }}
-        placeholder="Try Concord, Durham, Littleton…"
+        placeholder="e.g. Concord, Durham, North Conway…"
         autoComplete="off"
         role="combobox"
         aria-expanded={open && suggestions.length > 0}
         aria-controls="town-suggestions"
-        className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900"
+        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white"
       />
 
       {open && suggestions.length > 0 && (
         <ul
           id="town-suggestions"
           role="listbox"
-          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"
+          className="absolute z-10 mt-1.5 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
         >
           {suggestions.map((suggestion) => (
-            <li key={suggestion.key} role="option" aria-selected={suggestion.active}>
+            <li key={suggestion.key} role="option">
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(suggestion)}
-                className="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left hover:bg-slate-50"
+                className="flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-slate-50"
               >
                 <span className="text-sm text-slate-800">{suggestion.label}</span>
-                <span className="text-xs text-slate-500">{suggestion.sublabel}</span>
+                <span className="text-xs text-slate-400">{suggestion.sublabel}</span>
               </button>
             </li>
           ))}
@@ -133,9 +134,9 @@ export function WeatherSearch({ activeTownId }: { activeTownId: string }) {
       )}
 
       {open && offline && query.trim().length >= 2 && (
-        <p className="mt-1 text-xs text-slate-500">
-          Live town search is unreachable right now — showing our curated New
-          Hampshire list.
+        <p className="mt-2 text-xs text-slate-400">
+          Live town search is unreachable at the moment — showing our curated
+          New Hampshire list.
         </p>
       )}
     </div>

@@ -49,17 +49,17 @@ export function PriceChart({ data, color = "#0f766e", height = 220 }: Props) {
               type="button"
               onClick={() => setWeeks(range.weeks)}
               aria-pressed={weeks === range.weeks}
-              className={`rounded-md border px-2 py-1 text-xs transition ${
+              className={`rounded-lg border px-2 py-1 text-xs transition ${
                 weeks === range.weeks
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-300 bg-white text-slate-600 hover:border-slate-400"
+                  ? "border-slate-800 bg-slate-800 text-white"
+                  : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
               }`}
             >
               {range.label}
             </button>
           ))}
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           {visible.length} weeks ·{" "}
           {change === null ? "—" : (
             <span className={change >= 0 ? "text-rose-600" : "text-emerald-700"}>

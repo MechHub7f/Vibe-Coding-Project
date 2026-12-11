@@ -34,12 +34,9 @@ export default async function AllStocksPage({
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">All stocks</h1>
-        <p className="mt-2 text-slate-600">
-          The full tracked list, largest companies first.
-        </p>
-      </header>
+      <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+        All tracked stocks · largest companies first
+      </p>
 
       <StockStatus snapshot={stocks} />
 
@@ -51,8 +48,8 @@ export default async function AllStocksPage({
             aria-current={option === active ? "true" : undefined}
             className={`rounded-full border px-3 py-1 text-sm transition ${
               option === active
-                ? "border-slate-900 bg-slate-900 text-white"
-                : "border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900"
+                ? "border-slate-800 bg-slate-800 text-white"
+                : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
             }`}
           >
             {option}
@@ -60,11 +57,11 @@ export default async function AllStocksPage({
         ))}
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-400">
         Showing {shown.length} of {stocks.quotes.length} tracked stocks.
       </p>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         {shown.map((quote) => (
           <StockRow
             key={quote.symbol}
@@ -76,7 +73,7 @@ export default async function AllStocksPage({
 
       <Link
         href="/stocks"
-        className="inline-flex items-center text-sm font-medium text-slate-600 transition hover:text-slate-900"
+        className="inline-flex items-center text-sm font-medium text-slate-600 transition hover:text-slate-800"
       >
         ← Back to featured stocks
       </Link>

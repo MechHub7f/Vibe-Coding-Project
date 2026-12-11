@@ -5,7 +5,7 @@ import type { StockQuote } from "@/lib/types";
 export function StockRow({ quote, rank }: { quote: StockQuote; rank: number }) {
   const up = quote.changePct >= 0;
   return (
-    <div className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-slate-100 px-4 py-3 last:border-0 sm:grid-cols-[auto_1fr_auto_120px]">
+    <div className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-slate-50 px-4 py-3 last:border-0 sm:grid-cols-[auto_1fr_auto_120px]">
       <span className="w-6 text-right text-xs tabular-nums text-slate-400">
         {rank}
       </span>
