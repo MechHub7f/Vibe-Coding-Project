@@ -8,7 +8,7 @@ export function Sparkline({
   data,
   width = 120,
   height = 36,
-  color = "#047857",
+  color = "var(--chart-accent)",
 }: {
   data: SeriesPoint[];
   width?: number;

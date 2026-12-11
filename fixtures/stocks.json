@@ -1809,7 +1809,7 @@
     {
       "symbol": "XLE",
       "name": "Energy Select Sector SPDR",
-      "category": "Energy ETF",
+      "category": "Energy",
       "price": 61.12,
       "changePct": -0.36,
       "points": [

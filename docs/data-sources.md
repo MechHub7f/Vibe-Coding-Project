@@ -7,8 +7,11 @@ Default mode is **fixtures** (`USE_LIVE_DATA=0`) so the app runs offline and nev
 requires a key:
 
 - Fuel fixtures are **real EIA weekly readings**, captured 2026-11-23.
-- Weather fixture is a **real Open-Meteo forecast**, captured 2026-11-23.
-- Stock fixtures are **synthetic sample data**, clearly labeled in the UI.
+- Weather fixtures are **real Open-Meteo forecasts**, captured 2026-12-11 —
+  Concord in `fixtures/weather.json`, eleven more towns in
+  `fixtures/weather-towns.json`.
+- Stock fixtures are **synthetic sample data**, clearly labeled in the UI and
+  regenerable offline with `scripts/gen_stock_fixture.py`.
 
 ## Free vs. paid
 
@@ -16,7 +19,7 @@ requires a key:
 | --- | --- | --- | --- |
 | Gasoline (pump) | EIA API v2 | New England weekly | OPIS (station level) |
 | Diesel | EIA API v2 | New England weekly | OPIS |
-| Weather | Open-Meteo | Concord, NH · 7-day forecast | OpenWeather |
+| Weather | Open-Meteo | 12 NH towns · 7-day forecast | OpenWeather |
 | Stocks | Twelve Data Basic (local capture) | Daily, 20 symbols | Display-licensed provider: Polygon, Alpaca, Finnhub paid |
 | Electricity (deferred) | EIA monthly state retail; ISO-NE | NH monthly / regional hourly | Utility rate APIs |
 | Heating oil (deferred) | EIA SHOPP | NH weekly, Oct–Mar | OPIS / Platts |
@@ -52,19 +55,43 @@ require scraping AAA (against their ToS) or a paid provider — not used here.
 ## Open-Meteo (weather)
 
 - Forecast: `https://api.open-meteo.com/v1/forecast`
-- Params used: `latitude=43.2081&longitude=-71.5376` (Concord, NH),
-  `current=temperature_2m,weather_code`,
+- Six towns, selected with `/weather?town=<id>` (default Concord); coordinates
+  come from `NH_TOWNS` in `lib/config.ts`:
+
+  | id | town | latitude, longitude |
+  | --- | --- | --- |
+  | `concord` (default) | Concord, NH | 43.2081, -71.5376 |
+  | `manchester` | Manchester, NH | 42.9956, -71.4548 |
+  | `portsmouth` | Portsmouth, NH | 43.0718, -70.7626 |
+  | `keene` | Keene, NH | 42.9337, -72.2787 |
+  | `lebanon` | Lebanon, NH | 43.6362, -72.2531 |
+  | `berlin` | Berlin, NH | 44.4687, -71.1843 |
+
+- Params used per town: `current=temperature_2m,weather_code`,
   `daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max`,
-  `temperature_unit=fahrenheit`, `timezone=America/New_York`, `forecast_days=7`.
+  `temperature_unit=fahrenheit`, `timezone=America/New_York`,
+  `forecast_days=7`.
 - No key required. License: CC BY 4.0 — **attribution and a license link are
   shown in the footer**, with values rounded.
+- Fixtures: every town has a committed fallback captured 2026-12-11
+  (`weather.json` for Concord, `weather-towns.json` for the other eleven), so the
+  default mode needs no key and works offline. In live mode each town is cached
+  separately (`weather:<id>`, 1-hour TTL) and falls back to its own fixture if
+  the fetch fails.
 
 ## Stocks (synthetic by default, optional local capture)
 
 The committed fixture is a **20-symbol synthetic baseline** in size order
-(largest first). `/stocks` shows the first 8; `/stocks/more` shows all 20. The
-canonical symbol list is `WATCHLIST` in `scripts/fetch_stocks.py`. The fixture is
-labeled "Sample data for demonstration — not live market quotes."
+(largest first). `/stocks` shows the first 8; `/stocks/more` shows all 20, with
+sector pills (`/stocks/more?sector=<category>`) over its 8 categories: Market,
+Technology, Consumer, Energy, Financials, Automotive, Retail, Healthcare. The
+canonical symbol list is `WATCHLIST` in `scripts/fetch_stocks.py` (capture) and
+`scripts/gen_stock_fixture.py` (synthetic baseline). The fixture is labeled
+"Sample data for demonstration — not live market quotes."
+
+`python3 scripts/gen_stock_fixture.py` regenerates the committed baseline
+offline from seeded random walks over hand-picked start prices — it never reads
+provider data or touches the network, so the synthetic baseline stays auditable.
 
 Live quotes are intentionally not wired up yet. Displaying a provider's quotes on
 a public page is redistribution, and the obvious free options do not clearly

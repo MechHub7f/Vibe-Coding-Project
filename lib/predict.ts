@@ -70,12 +70,18 @@ export function predictFuel(series: FuelSeries): FuelPrediction {
 
   const current = values[values.length - 1];
   const prevWeek = values.length >= 2 ? values[values.length - 2] : current;
+  const prevTwoWeeks = values.length >= 3 ? values[values.length - 3] : current;
   const avg4w = mean(values.slice(-4));
+  const avg12w = values.length >= 12 ? mean(values.slice(-12)) : null;
   const yearAgo = values.length >= 53 ? values[values.length - 53] : null;
 
   const changePct7d =
     prevWeek === 0 ? 0 : ((current - prevWeek) / prevWeek) * 100;
+  const changePct2w =
+    prevTwoWeeks === 0 ? 0 : ((current - prevTwoWeeks) / prevTwoWeeks) * 100;
   const vsAvg4wPct = avg4w === 0 ? 0 : ((current - avg4w) / avg4w) * 100;
+  const vsAvg12wPct =
+    avg12w && avg12w !== 0 ? ((current - avg12w) / avg12w) * 100 : null;
   const vsYearAgoPct =
     yearAgo && yearAgo !== 0 ? ((current - yearAgo) / yearAgo) * 100 : null;
 
@@ -104,11 +110,15 @@ export function predictFuel(series: FuelSeries): FuelPrediction {
   return {
     current: round(current, 3),
     changePct7d: round(changePct7d, 2),
+    changePct2w: round(changePct2w, 2),
     avg4w: round(avg4w, 3),
     vsAvg4wPct: round(vsAvg4wPct, 2),
+    avg12w: avg12w === null ? null : round(avg12w, 3),
+    vsAvg12wPct: vsAvg12wPct === null ? null : round(vsAvg12wPct, 2),
     vsYearAgoPct: vsYearAgoPct === null ? null : round(vsYearAgoPct, 2),
     trend7d: round(trend7d, 3),
     trendPct7d: round(trendPct7d, 2),
+    volatility: round(volatility, 2),
     verdict,
     confidence,
     headline:

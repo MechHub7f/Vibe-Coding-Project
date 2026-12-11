@@ -1,10 +1,252 @@
 @import "tailwindcss";
 
+@theme {
+  --text-2xs: 0.625rem;
+
+  /* Surfaces */
+  --color-surface: var(--bg-card);
+  --color-surface-subtle: var(--bg-subtle);
+  --color-surface-hover: var(--bg-card-hover);
+
+  /* Text */
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  /* Borders */
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-hover: var(--border-hover);
+
+  /* Nav / header */
+  --color-nav-bg: var(--nav-bg);
+  --color-nav-border: var(--nav-border);
+
+  /* Interactive pills / dark buttons */
+  --color-pill-active: var(--pill-active-bg);
+  --color-pill-active-text: var(--pill-active-text);
+  --color-pill-inactive: var(--pill-inactive);
+
+  /* Accent */
+  --color-accent: var(--accent);
+  --color-accent-subtle: var(--accent-muted);
+
+  /* Inputs */
+  --color-input-bg: var(--input-bg);
+  --color-input-border: var(--input-border);
+
+  /* Footer */
+  --color-footer-bg: var(--footer-bg);
+  --color-footer-border: var(--footer-border);
+
+  /* Up / down (stocks) */
+  --color-up: var(--up-color);
+  --color-up-subtle: var(--up-bg);
+  --color-border-up: var(--up-bg);
+  --color-down: var(--down-color);
+  --color-down-subtle: var(--down-bg);
+  --color-border-down: var(--down-bg);
+
+  /* Amber / warnings */
+  --color-amber-text: var(--amber-text);
+  --color-amber-subtle: var(--amber-bg);
+  --color-border-amber: var(--amber-bg);
+}
+
+/* ── Default (Slate / light) ─────────────────────────────── */
+
 :root {
+  --bg: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --bg-subtle: #f1f5f9;
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+  --border: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --border-hover: #cbd5e1;
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --nav-border: #f1f5f9;
+  --pill-active-bg: #1e293b;
+  --pill-active-text: #ffffff;
+  --pill-inactive: #64748b;
+  --accent: #0d9488;
+  --accent-muted: #f0fdfa;
+  --input-bg: #f8fafc;
+  --input-border: #e2e8f0;
+  --footer-bg: #ffffff;
+  --footer-border: #f1f5f9;
+  --up-color: #047857;
+  --up-bg: #ecfdf5;
+  --down-color: #be123c;
+  --down-bg: #fff1f2;
+  --amber-text: #92400e;
+  --amber-bg: #fffbeb;
+  --chart-grid: #e2e8f0;
+  --chart-tick: #64748b;
+  --chart-accent: #0f766e;
+  --chart-accent-alt: #b45309;
   color-scheme: light;
 }
 
+/* ── Midnight (OLED dark) ────────────────────────────────── */
+
+[data-theme="midnight"] {
+  --bg: #0b0f19;
+  --bg-card: #131926;
+  --bg-card-hover: #1a2235;
+  --bg-subtle: #1a2235;
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  --border: #1e293b;
+  --border-subtle: #1a2235;
+  --border-hover: #334155;
+  --nav-bg: rgba(11, 15, 25, 0.9);
+  --nav-border: #1e293b;
+  --pill-active-bg: #334155;
+  --pill-active-text: #f1f5f9;
+  --pill-inactive: #94a3b8;
+  --accent: #2dd4bf;
+  --accent-muted: #042f2e;
+  --input-bg: #1a2235;
+  --input-border: #334155;
+  --footer-bg: #131926;
+  --footer-border: #1e293b;
+  --up-color: #34d399;
+  --up-bg: #064e3b;
+  --down-color: #f87171;
+  --down-bg: #4c0519;
+  --amber-text: #fbbf24;
+  --amber-bg: #422006;
+  --chart-grid: #1e293b;
+  --chart-tick: #64748b;
+  --chart-accent: #2dd4bf;
+  --chart-accent-alt: #f59e0b;
+  color-scheme: dark;
+}
+
+/* ── Navy (deep blue) ────────────────────────────────────── */
+
+[data-theme="navy"] {
+  --bg: #0b132b;
+  --bg-card: #111d3a;
+  --bg-card-hover: #162447;
+  --bg-subtle: #162447;
+  --text: #e2e8f0;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  --border: #1e3050;
+  --border-subtle: #1a2747;
+  --border-hover: #2a4070;
+  --nav-bg: rgba(11, 19, 43, 0.9);
+  --nav-border: #1e3050;
+  --pill-active-bg: #2a4070;
+  --pill-active-text: #e2e8f0;
+  --pill-inactive: #94a3b8;
+  --accent: #38bdf8;
+  --accent-muted: #0c1929;
+  --input-bg: #162447;
+  --input-border: #2a4070;
+  --footer-bg: #111d3a;
+  --footer-border: #1e3050;
+  --up-color: #34d399;
+  --up-bg: #064e3b;
+  --down-color: #f87171;
+  --down-bg: #4c0519;
+  --amber-text: #fbbf24;
+  --amber-bg: #422006;
+  --chart-grid: #1e3050;
+  --chart-tick: #64748b;
+  --chart-accent: #38bdf8;
+  --chart-accent-alt: #f59e0b;
+  color-scheme: dark;
+}
+
+/* ── Forest (deep green) ─────────────────────────────────── */
+
+[data-theme="forest"] {
+  --bg: #0d1f18;
+  --bg-card: #12261d;
+  --bg-card-hover: #1a3229;
+  --bg-subtle: #1a3229;
+  --text: #e6f4ea;
+  --text-secondary: #b8d4c2;
+  --text-muted: #86b89a;
+  --text-faint: #5a8a6e;
+  --border: #1a3828;
+  --border-subtle: #1a3229;
+  --border-hover: #2a4a3a;
+  --nav-bg: rgba(13, 31, 24, 0.9);
+  --nav-border: #1a3828;
+  --pill-active-bg: #2a4a3a;
+  --pill-active-text: #e6f4ea;
+  --pill-inactive: #86b89a;
+  --accent: #4ade80;
+  --accent-muted: #052e16;
+  --input-bg: #1a3229;
+  --input-border: #2a4a3a;
+  --footer-bg: #12261d;
+  --footer-border: #1a3828;
+  --up-color: #4ade80;
+  --up-bg: #064e3b;
+  --down-color: #fca5a5;
+  --down-bg: #4c0519;
+  --amber-text: #fbbf24;
+  --amber-bg: #422006;
+  --chart-grid: #1a3828;
+  --chart-tick: #5a8a6e;
+  --chart-accent: #4ade80;
+  --chart-accent-alt: #f59e0b;
+  color-scheme: dark;
+}
+
+/* ── Sepia (warm cream) ──────────────────────────────────── */
+
+[data-theme="sepia"] {
+  --bg: #fbf9f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f5f2eb;
+  --bg-subtle: #f5f2eb;
+  --text: #292524;
+  --text-secondary: #44403c;
+  --text-muted: #78716c;
+  --text-faint: #a8a29e;
+  --border: #e7e5e4;
+  --border-subtle: #f0eee9;
+  --border-hover: #d6d3d1;
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --nav-border: #e7e5e4;
+  --pill-active-bg: #44403c;
+  --pill-active-text: #ffffff;
+  --pill-inactive: #78716c;
+  --accent: #d97706;
+  --accent-muted: #fef3c7;
+  --input-bg: #f5f2eb;
+  --input-border: #d6d3d1;
+  --footer-bg: #ffffff;
+  --footer-border: #e7e5e4;
+  --up-color: #15803d;
+  --up-bg: #dcfce7;
+  --down-color: #b91c1c;
+  --down-bg: #fee2e2;
+  --amber-text: #92400e;
+  --amber-bg: #fef3c7;
+  --chart-grid: #e7e5e4;
+  --chart-tick: #78716c;
+  --chart-accent: #d97706;
+  --chart-accent-alt: #8b5cf6;
+  color-scheme: light;
+}
+
+/* ── Body --------------------------------------------------- */
+
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--bg);
+  color: var(--text);
 }
