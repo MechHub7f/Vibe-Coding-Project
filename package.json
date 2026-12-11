@@ -8,7 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
     "url": "cat PUBLIC_URL.txt 2>/dev/null || echo 'Tunnel starting... check back in a few seconds'"
   },
   "dependencies": {
