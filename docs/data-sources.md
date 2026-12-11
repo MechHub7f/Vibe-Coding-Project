@@ -8,7 +8,7 @@ requires a key:
 
 - Fuel fixtures are **real EIA weekly readings**, captured 2026-11-23.
 - Weather fixtures are **real Open-Meteo forecasts**, captured 2026-12-11 —
-  Concord in `fixtures/weather.json`, five more towns in
+  Concord in `fixtures/weather.json`, eleven more towns in
   `fixtures/weather-towns.json`.
 - Stock fixtures are **synthetic sample data**, clearly labeled in the UI and
   regenerable offline with `scripts/gen_stock_fixture.py`.
@@ -19,7 +19,7 @@ requires a key:
 | --- | --- | --- | --- |
 | Gasoline (pump) | EIA API v2 | New England weekly | OPIS (station level) |
 | Diesel | EIA API v2 | New England weekly | OPIS |
-| Weather | Open-Meteo | 6 NH towns · 7-day forecast | OpenWeather |
+| Weather | Open-Meteo | 12 NH towns · 7-day forecast | OpenWeather |
 | Stocks | Twelve Data Basic (local capture) | Daily, 20 symbols | Display-licensed provider: Polygon, Alpaca, Finnhub paid |
 | Electricity (deferred) | EIA monthly state retail; ISO-NE | NH monthly / regional hourly | Utility rate APIs |
 | Heating oil (deferred) | EIA SHOPP | NH weekly, Oct–Mar | OPIS / Platts |
