@@ -40,7 +40,7 @@ WATCHLIST = [
     ("WMT", "Walmart", "Retail", 121.00, 0.011),
     ("V", "Visa", "Financials", 415.00, 0.011),
     ("CVX", "Chevron", "Energy", 193.00, 0.014),
-    ("XLE", "Energy Select Sector SPDR", "Energy ETF", 57.30, 0.013),
+    ("XLE", "Energy Select Sector SPDR", "Energy", 57.30, 0.013),
     ("UNH", "UnitedHealth Group", "Healthcare", 335.00, 0.014),
     ("COST", "Costco Wholesale", "Retail", 1032.00, 0.011),
     ("HD", "Home Depot", "Retail", 378.00, 0.012),

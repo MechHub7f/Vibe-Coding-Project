@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FuelCalculator } from "@/components/FuelCalculator";
 import { PriceChart } from "@/components/PriceChart";
 import { VerdictBadge } from "@/components/VerdictBadge";
 import { earliestDate, pct, shortDate, usd } from "@/lib/format";
@@ -82,6 +83,37 @@ function FuelBlock({
         </p>
       )}
 
+      <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+        <summary className="cursor-pointer text-sm font-medium text-slate-700">
+          How this signal is calculated
+        </summary>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Stat label="Momentum (1 week)" value={pct(prediction.changePct7d)} />
+          <Stat label="Momentum (2 weeks)" value={pct(prediction.changePct2w)} />
+          <Stat
+            label="vs 12-week average"
+            value={
+              prediction.vsAvg12wPct === null ? "—" : pct(prediction.vsAvg12wPct)
+            }
+            hint={
+              prediction.avg12w === null ? undefined : usd(prediction.avg12w, 3)
+            }
+          />
+          <Stat
+            label="8-week volatility"
+            value={`${prediction.volatility}%`}
+            hint={`confidence: ${prediction.confidence}`}
+          />
+        </div>
+        <p className="mt-3 text-xs text-slate-500">
+          Verdict is <strong className="font-medium">good</strong> when the price
+          sits at least 1.5% below its 4-week average and is flat or falling, and{" "}
+          <strong className="font-medium">wait</strong> when it sits at least 1.5%
+          above and is flat or rising. Confidence falls to medium above 1.5%
+          weekly volatility and low above 3% (or with under 12 weeks of data).
+        </p>
+      </details>
+
       <div className="mt-6">
         <PriceChart data={series.points} color={color} height={240} />
       </div>
@@ -114,6 +146,8 @@ export default async function FuelPage() {
         <FuelBlock series={fuel.gasoline} prediction={gasoline} color="#0f766e" />
         <FuelBlock series={fuel.diesel} prediction={diesel} color="#b45309" />
       </div>
+
+      <FuelCalculator gasoline={gasoline} diesel={diesel} />
 
       <p className="text-xs text-slate-500">
         Source: {fuel.source} · data through {dataAsOf}. Signals compare the

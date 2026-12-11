@@ -1,51 +1,51 @@
 {
   "location": "Concord, NH",
-  "currentTempF": 60,
-  "currentCondition": "Partly cloudy",
+  "currentTempF": 35,
+  "currentCondition": "Clear",
   "days": [
     {
-      "date": "2026-11-23",
-      "maxF": 67,
-      "minF": 36,
-      "precipProb": 25
-    },
-    {
-      "date": "2026-11-24",
-      "maxF": 39,
-      "minF": 23,
-      "precipProb": 0
-    },
-    {
-      "date": "2026-11-25",
+      "date": "2026-12-11",
       "maxF": 44,
-      "minF": 19,
-      "precipProb": 0
+      "minF": 22,
+      "precipProb": 3
     },
     {
-      "date": "2026-11-26",
-      "maxF": 46,
-      "minF": 29,
-      "precipProb": 73
+      "date": "2026-12-12",
+      "maxF": 41,
+      "minF": 27,
+      "precipProb": 2
     },
     {
-      "date": "2026-11-27",
-      "maxF": 53,
-      "minF": 41,
+      "date": "2026-12-13",
+      "maxF": 50,
+      "minF": 24,
+      "precipProb": 2
+    },
+    {
+      "date": "2026-12-14",
+      "maxF": 58,
+      "minF": 36,
       "precipProb": 97
     },
     {
-      "date": "2026-11-28",
-      "maxF": 45,
+      "date": "2026-12-15",
+      "maxF": 62,
       "minF": 39,
-      "precipProb": 20
+      "precipProb": 97
     },
     {
-      "date": "2026-11-29",
-      "maxF": 47,
-      "minF": 39,
-      "precipProb": 7
+      "date": "2026-12-16",
+      "maxF": 41,
+      "minF": 32,
+      "precipProb": 38
+    },
+    {
+      "date": "2026-12-17",
+      "maxF": 39,
+      "minF": 28,
+      "precipProb": 14
     }
   ],
   "source": "Open-Meteo",
-  "retrievedAt": "2026-11-23T20:34:04.959Z"
+  "retrievedAt": "2026-12-11T22:42:05.642Z"
 }

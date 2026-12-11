@@ -1,7 +1,13 @@
 import { cached } from "@/lib/cache";
-import { DATA_TTL_MS, NH_LOCATION, USE_LIVE_DATA } from "@/lib/config";
+import {
+  DATA_TTL_MS,
+  DEFAULT_TOWN_ID,
+  findTown,
+  USE_LIVE_DATA,
+} from "@/lib/config";
 import type { WeatherDay, WeatherSnapshot } from "@/lib/types";
 import weatherFixture from "@/fixtures/weather.json";
+import weatherTownsFixture from "@/fixtures/weather-towns.json";
 
 const OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast";
 
@@ -47,10 +53,21 @@ function codeLabel(code: number | undefined): string {
   return WEATHER_CODES[code] ?? "Mixed conditions";
 }
 
-async function fetchForecast(): Promise<WeatherSnapshot> {
+type Town = ReturnType<typeof findTown>;
+
+/** The committed fixture for a town. Concord has its own file; the rest share one. */
+function fixtureFor(town: Town): WeatherSnapshot {
+  if (town.id === DEFAULT_TOWN_ID) {
+    return weatherFixture as WeatherSnapshot;
+  }
+  const towns = weatherTownsFixture as Record<string, WeatherSnapshot>;
+  return towns[town.id] ?? (weatherFixture as WeatherSnapshot);
+}
+
+async function fetchForecast(town: Town): Promise<WeatherSnapshot> {
   const url = new URL(OPEN_METEO_URL);
-  url.searchParams.set("latitude", String(NH_LOCATION.latitude));
-  url.searchParams.set("longitude", String(NH_LOCATION.longitude));
+  url.searchParams.set("latitude", String(town.latitude));
+  url.searchParams.set("longitude", String(town.longitude));
   url.searchParams.set("current", "temperature_2m,weather_code");
   url.searchParams.set(
     "daily",
@@ -82,7 +99,7 @@ async function fetchForecast(): Promise<WeatherSnapshot> {
   }));
 
   return {
-    location: NH_LOCATION.name,
+    location: town.name,
     currentTempF: Math.round(json.current?.temperature_2m ?? days[0]?.maxF ?? 0),
     currentCondition: codeLabel(json.current?.weather_code),
     days,
@@ -91,17 +108,24 @@ async function fetchForecast(): Promise<WeatherSnapshot> {
   };
 }
 
-export async function getWeatherSnapshot(): Promise<WeatherSnapshot> {
-  return cached("weather", DATA_TTL_MS, async () => {
+export async function getWeatherSnapshot(
+  townId: string = DEFAULT_TOWN_ID,
+): Promise<WeatherSnapshot> {
+  const town = findTown(townId);
+
+  return cached(`weather:${town.id}`, DATA_TTL_MS, async () => {
     if (!USE_LIVE_DATA) {
-      return weatherFixture as WeatherSnapshot;
+      return fixtureFor(town);
     }
 
     try {
-      return await fetchForecast();
+      return await fetchForecast(town);
     } catch (error) {
-      console.warn("Open-Meteo fetch failed, serving fixture data.", error);
-      return weatherFixture as WeatherSnapshot;
+      console.warn(
+        `Open-Meteo fetch failed for ${town.name}, serving fixture data.`,
+        error,
+      );
+      return fixtureFor(town);
     }
   });
 }

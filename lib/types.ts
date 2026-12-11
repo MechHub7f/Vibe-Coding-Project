@@ -27,12 +27,19 @@ export type Verdict = "good" | "wait" | "neutral";
 export type FuelPrediction = {
   current: number;
   changePct7d: number;
+  /** Two-week change; a less noisy momentum read than week-over-week. */
+  changePct2w: number;
   avg4w: number;
   vsAvg4wPct: number;
+  /** Null when the series is shorter than 12 weeks. */
+  avg12w: number | null;
+  vsAvg12wPct: number | null;
   vsYearAgoPct: number | null;
   /** Projected price one week ahead. */
   trend7d: number;
   trendPct7d: number;
+  /** Standard deviation of weekly % changes over the last 8 weeks. */
+  volatility: number;
   verdict: Verdict;
   confidence: "low" | "medium" | "high";
   headline: string;
