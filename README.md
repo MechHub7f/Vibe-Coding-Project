@@ -45,8 +45,9 @@ clean clone shows the full 8-on-`/stocks`, 20-on-`/stocks/more` experience.
 `python3 scripts/fetch_stocks.py` captures 30 daily closes per symbol from Twelve
 Data into `fixtures/stocks.local.json` using `TWELVE_API` from `.env.local`. That
 file is gitignored, and `lib/sources/stocks.ts` prefers it over the committed
-baseline, so a capture stays on your machine and is never published. Pages render
-dynamically, so the next request picks it up without a rebuild.
+baseline, so a capture is never committed. Gitignore does not stop a running
+server from serving the file it finds, so keep it off public deployments. Pages
+render dynamically, so the next request picks it up without a rebuild.
 
 **Twelve Data's free Basic plan is for internal, non-display use.** Do not serve
 a capture on the public demo; use it locally, or license a provider that permits

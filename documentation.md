@@ -103,9 +103,10 @@ pretend to have one.
   20-symbol baseline. `python3 scripts/fetch_stocks.py` captures Twelve Data
   closes into `fixtures/stocks.local.json` (gitignored) using `TWELVE_API` in
   `.env.local`. The app prefers the local file when it exists, so the result is
-  not published or committed; the page labels it "Delayed" instead of "Sample
-  data". **Twelve Data's free tier is non-display: use this locally, not for the
-  public demo.**
+  never committed; gitignore does not stop a running server from serving it, so
+  keep it off public deployments. The page labels it "Delayed" instead of
+  "Sample data". **Twelve Data's free tier is non-display: use this locally, not
+  for the public demo.**
 
 If a live fetch fails, the app logs a warning and falls back to the saved data so
 a demo never breaks.
@@ -163,7 +164,7 @@ Official APIs only, non-commercial use, with attribution:
 - **EIA** — public-domain U.S. government data.
 - **Open-Meteo** — CC BY 4.0 (linked in the footer).
 - **Stocks** — synthetic sample data, labeled. A local Twelve Data capture is
-  delayed and non-commercial; it is not deployed publicly.
+  delayed and non-commercial; keep it off public deployments.
 
 Prices and signals are informational and may be delayed. Signals are heuristics,
 not guarantees. Nothing here is financial or investment advice.

@@ -61,11 +61,10 @@ require scraping AAA (against their ToS) or a paid provider — not used here.
 
 ## Stocks (synthetic by default, optional local capture)
 
-The committed fixture is a **20-symbol synthetic baseline** ordered by size: SPY
-plus mega-caps (NVDA, MSFT, AAPL, AMZN, GOOGL, META, XOM, BRK.B, TSLA, JPM, WMT,
-V, CVX, UNH, COST, HD, PG, JNJ) and XLE. `/stocks` shows the top 8;
-`/stocks/more` shows all 20. It is labeled "Sample data for demonstration — not
-live market quotes."
+The committed fixture is a **20-symbol synthetic baseline** in size order
+(largest first). `/stocks` shows the first 8; `/stocks/more` shows all 20. The
+canonical symbol list is `WATCHLIST` in `scripts/fetch_stocks.py`. The fixture is
+labeled "Sample data for demonstration — not live market quotes."
 
 Live quotes are intentionally not wired up yet. Displaying a provider's quotes on
 a public page is redistribution, and the obvious free options do not clearly
@@ -86,9 +85,10 @@ from the environment or `.env.local` (gitignored), paces one request every 8
 seconds (free-tier limit is 8/minute), pulls 30 daily closes per symbol from
 Twelve Data, and writes `fixtures/stocks.local.json` with the correct `source`
 and `retrievedAt`. That file is gitignored, and `lib/sources/stocks.ts` prefers it
-over the committed baseline, so a capture cannot be committed or accidentally
-shipped. Pages render dynamically, so the next request picks it up; no rebuild is
-needed.
+over the committed baseline, so a capture is never committed. Gitignore does not
+stop a running server from serving a file that is present, so keep the capture
+off public deployments. Pages render dynamically, so the next request picks it
+up; no rebuild is needed.
 
 **License limit:** Twelve Data's free Basic plan (800 requests/day, 8/min) is for
 **internal, non-display use**; public website/app display requires a paid plan.

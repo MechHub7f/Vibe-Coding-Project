@@ -275,8 +275,9 @@ consumer displayed it.
 
 `lib/sources/stocks.ts` performs **no network request**. It returns the
 committed `fixtures/stocks.json`, or `fixtures/stocks.local.json` when a local
-capture exists (gitignored, so it is never published). The app labels the
-snapshot via `isSampleSource()`; synthetic data shows:
+capture exists (gitignored, so it is never committed). Gitignore does not stop a
+running server from serving the file, so keep it off public deployments. The app
+labels the snapshot via `isSampleSource()`; synthetic data shows:
 
 > Sample data for demonstration — not live market quotes.
 
@@ -290,10 +291,9 @@ personal use**, but Twelve Data's free Basic plan is **non-display** — it must
 not be deployed to the public demo. A paid/display-licensed provider (Polygon,
 Alpaca, paid Finnhub, etc.) is required before serving real quotes publicly.
 
-Curated symbols, largest first: `SPY`, `NVDA`, `MSFT`, `AAPL`, `AMZN`, `GOOGL`,
-`META`, `XOM`, `BRK.B`, `TSLA`, `JPM`, `WMT`, `V`, `CVX`, `XLE`, `UNH`, `COST`,
-`HD`, `PG`, `JNJ`. The first `FEATURED_COUNT` (8) appear on `/stocks`; all 20 on
-`/stocks/more`.
+`WATCHLIST` in `scripts/fetch_stocks.py` is the canonical list: 20 large caps and
+ETFs in size order (largest first). The first `FEATURED_COUNT` (8) appear on
+`/stocks`; all 20 on `/stocks/more`.
 
 ### 6.4 Deferred tracks
 
@@ -447,7 +447,8 @@ export async function cached<T>(key, ttlMs, load): Promise<T> {
 
 - TTL: `DATA_TTL_MS = 60 * 60 * 1000` (1 hour), from `lib/config.ts`.
 - Keys: `"fuel"`, `"weather"`.
-- Stocks does not use the cache (static import).
+- Stocks does not use the TTL cache; it reads the fixture (or local capture) at
+  request time, deduped per request with React `cache()`.
 - This is a cache, not storage. Entries expire and are replaced. Nothing is
   written to disk.
 
@@ -609,11 +610,12 @@ Verified state at v1 completion:
 
 - `npm run typecheck` passes with no errors.
 - `npm run build` succeeds; routes are dynamic (ƒ).
-- `/`, `/fuel`, `/weather`, `/stocks` all return HTTP 200.
+- `/`, `/fuel`, `/weather`, `/stocks`, and `/stocks/more` all return HTTP 200.
 - Home shows gasoline `$3.908`, diesel `$6.225`, data through Nov 16.
 - Fuel shows "Reasonable time to fill up" and "Next week (projected)".
 - Weather shows `% precip` and as-of.
-- Stocks shows the sample banner, sparklines, and last close Nov 20.
+- Stocks shows the sample banner (or "Delayed" when a local capture is present),
+  sparklines, and the fixture's last close (Nov 20 for the committed baseline).
 - Footer contains the CC BY 4.0 license link.
 
 ---
