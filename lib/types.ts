@@ -62,6 +62,8 @@ export type StockQuote = {
   changePct: number;
   /** Ascending by date, daily. */
   points: SeriesPoint[];
+  /** Short sector label, e.g. "Technology" or "Energy". */
+  category: string;
 };
 
 export type StocksSnapshot = {

@@ -8,7 +8,9 @@ public and read-only; accounts are scaffolded for a later version.
 - **Gasoline** and **diesel** — New England (PADD 1A) weekly retail prices, with a
   short-term "good time to fill up?" signal.
 - **Weather** — current conditions and a 7-day outlook for Concord, NH.
-- **Stocks** — a curated watchlist using clearly labeled **sample data**.
+- **Stocks** — 20 large companies and ETFs ranked by size, with the top 8 on
+  `/stocks` and the full list on `/stocks/more`. Clearly labeled **sample data**
+  by default (see "Stock fixtures" below before swapping in a real feed).
 
 Predictions are simple, short-horizon heuristics (recent average + trend), not
 guarantees. See `lib/predict.ts`.
@@ -35,9 +37,26 @@ Open http://localhost:3000.
   display (see `docs/data-sources.md`). Each source falls back to its fixture on
   failure.
 
-Responses are cached in-process for one hour (`lib/cache.ts`), and pages render
-dynamically so live mode is always fresh. Nothing is persisted: no database, no
-rolling history, no background jobs.
+### Stock fixtures
+
+The committed `fixtures/stocks.json` is a 20-symbol **synthetic** baseline, so a
+clean clone shows the full 8-on-`/stocks`, 20-on-`/stocks/more` experience.
+
+`python3 scripts/fetch_stocks.py` captures 30 daily closes per symbol from Twelve
+Data into `fixtures/stocks.local.json` using `TWELVE_API` from `.env.local`. That
+file is gitignored, and `lib/sources/stocks.ts` prefers it over the committed
+baseline, so a capture is never committed. Gitignore does not stop a running
+server from serving the file it finds, so keep it off public deployments. Pages
+render dynamically, so the next request picks it up without a rebuild.
+
+**Twelve Data's free Basic plan is for internal, non-display use.** Do not serve
+a capture on the public demo; use it locally, or license a provider that permits
+public display.
+
+Fuel and weather responses are cached in-process for one hour (`lib/cache.ts`);
+stocks are fixture-backed and deduped per request with React `cache()`. Pages
+render dynamically so live mode is always fresh. Nothing is persisted: no
+database, no rolling history, no background jobs.
 
 ## Stock data
 
@@ -63,15 +82,16 @@ npm run typecheck  # TypeScript only
 ## Project structure
 
 ```
-app/                 # routes: dashboard, /fuel, /weather, /stocks
-components/          # PriceChart (fuel), Sparkline (stocks), VerdictBadge
+app/                 # dashboard, /fuel, /weather, /stocks, /stocks/more
+components/          # PriceChart, Sparkline, StockRow, StockStatus, VerdictBadge
 lib/
   config.ts          # app constants, data mode, EIA key
   cache.ts           # in-process TTL cache
   predict.ts         # fuel signal heuristic
   session.ts         # auth seam (always guest in v1)
   sources/           # eia.ts, weather.ts, stocks.ts
-fixtures/            # committed data (real EIA/Open-Meteo captures; synthetic stocks)
+fixtures/            # committed data (real EIA/Open-Meteo; synthetic stocks)
+scripts/             # fetch_stocks.py (local stock capture)
 docs/                # data-source + legal notes
 agents/              # reviewer-agent definitions + v1 findings
 ```

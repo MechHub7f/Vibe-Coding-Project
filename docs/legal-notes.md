@@ -16,10 +16,14 @@ guidance is framed**.
   ban. Educational use does not override ToS.
 - **Non-commercial.** Free API tiers are generally licensed for
   personal/non-commercial use. No ads, no paid access.
-- **Rate limits.** Responses are cached (`lib/cache.ts`) with a one-hour TTL so we
-  do not hammer providers.
+- **Rate limits.** Fuel and weather responses are cached (`lib/cache.ts`) with a
+  one-hour TTL so we do not hammer providers; stocks are served from a fixture
+  and are not fetched at request time.
 - **Stooq is not used.** Its terms forbid redistribution.
   `lib/sources/stocks.ts` serves clearly labeled sample data instead.
+- **Twelve Data (optional fixture capture).** The free Basic plan is for
+  internal, non-display use; public display needs a paid plan. Use
+  `scripts/fetch_stocks.py` locally only — never in the public demo.
 
 ## Attribution
 
@@ -28,13 +32,16 @@ guidance is framed**.
   [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/), and notes
   that values are rounded; keep those links if the footer is changed.
 - **Stocks** — synthetic sample data, labeled as such on the Stocks page.
+  A local Twelve Data capture is labeled "Delayed" and the footer links Twelve
+  Data; that labelling does not grant public-display rights.
 
 ## Market data
 
-- v1 shows **sample** stock data, not live quotes, so there is no real-time
+- The committed fixture is **synthetic**, so the public default has no
   redistribution issue.
-- If a live provider is added later, use one whose license permits public
-  display, and label the data delayed where applicable.
+- Twelve Data's free tier is **non-display**; do not deploy a capture publicly.
+- If a live provider is added, use one whose license permits public display, and
+  label the data delayed where applicable.
 - Do not imply endorsement by any provider; no third-party logos or branding.
 
 ## Financial-advice framing
@@ -65,5 +72,8 @@ guidance is framed**.
 ## Fixtures
 
 Committed fixtures are static sample files. Fuel and weather fixtures are real
-captures from 2026-11-23; stock fixtures are synthetic. They are not a rolling
-archive and are never written to at runtime.
+captures from 2026-11-23; the committed stock fixture is a synthetic 20-symbol
+baseline. `scripts/fetch_stocks.py` writes a **gitignored** local capture
+(`fixtures/stocks.local.json`) that the app prefers at runtime; it is never
+committed (personal use only, see above). Nothing else is written to disk at
+runtime, and there is no rolling archive.

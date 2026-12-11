@@ -4,8 +4,10 @@ This file is for AI agents and developers who need the complete, precise state o
 the project. It intentionally over-documents. If you are a human looking for a
 friendly overview, read `documentation.md` instead.
 
-Last updated: 2026-11-23
-Status: v1 complete, typechecks, builds, all four routes serve 200.
+Last updated: 2026-12-11
+Status: v1 complete, typechecks, builds, all five routes serve 200.
+Deployment: Nginx + Cloudflare Tunnel, HTTPS, hardened (security work lives on
+`feature/secure-remote-https-access`).
 
 ---
 
@@ -40,7 +42,8 @@ A New Hampshire-focused web dashboard that aggregates:
 1. Gasoline prices (New England / PADD 1A, weekly, EIA)
 2. Diesel prices (New England / PADD 1A, weekly, EIA)
 3. Weather (Concord, NH, 7-day forecast, Open-Meteo)
-4. Stocks (curated watchlist, **synthetic sample data** in v1)
+4. Stocks (curated watchlist, **synthetic sample data**; an optional local
+   Twelve Data capture can replace the fixture — non-display license)
 
 It produces a short-horizon heuristic signal for gasoline and diesel only.
 
@@ -83,7 +86,8 @@ These must not be violated without explicit approval:
 │   ├── page.tsx              "/" dashboard — 4 summary cards
 │   ├── fuel/page.tsx         "/fuel" gasoline + diesel, stats, charts
 │   ├── weather/page.tsx      "/weather" current + 7-day outlook
-│   └── stocks/page.tsx       "/stocks" curated list + sparklines
+│   ├── stocks/page.tsx       "/stocks" featured list + sparklines
+│   └── stocks/more/page.tsx  "/stocks/more" full tracked list
 ├── components/
 │   ├── PriceChart.tsx        Client component, Recharts line chart (fuel only)
 │   ├── Sparkline.tsx         Server component, inline SVG sparkline (stocks)
@@ -98,11 +102,14 @@ These must not be violated without explicit approval:
 │   └── sources/
 │       ├── eia.ts            EIA fetch + fixture fallback
 │       ├── weather.ts        Open-Meteo fetch + fixture fallback
-│       └── stocks.ts          Fixture-only (no live provider in v1)
+│       └── stocks.ts          Committed fixture, or gitignored local capture
 ├── fixtures/
 │   ├── fuel.json             Real EIA capture, 60 weekly points per series
 │   ├── weather.json          Real Open-Meteo capture, 7 days
-│   └── stocks.json           Synthetic sample data, 4 quotes × 30 days
+│   ├── stocks.json           Committed synthetic baseline, 20 quotes × 30 days
+│   └── stocks.local.json     Optional gitignored Twelve Data capture (local only)
+├── scripts/
+│   └── fetch_stocks.py       Writes fixtures/stocks.local.json
 ├── docs/
 │   ├── data-sources.md       Free vs paid options, endpoints, series IDs
 │   └── legal-notes.md        ToS, attribution, disclaimers, privacy
@@ -110,7 +117,7 @@ These must not be violated without explicit approval:
 │   ├── agent-1-sanity.md
 │   ├── agent-2-simplicity.md
 │   └── agent-3-guidelines.md
-├── .env.example              USE_LIVE_DATA, EIA_API_KEY
+├── .env.example              USE_LIVE_DATA, EIA_API_KEY, TWELVE_API
 ├── .gitignore                Ignores node_modules, .next, .env*, etc.
 ├── package.json
 ├── tsconfig.json
@@ -129,7 +136,7 @@ No `next.config.ts` exists (removed deliberately; Next runs without it).
 
 ## 4. Rendering and request flow
 
-All four pages declare:
+All five pages declare:
 
 ```ts
 export const dynamic = "force-dynamic";
@@ -264,19 +271,29 @@ consumer displayed it.
 - WMO weather codes are mapped to short labels via a local `WEATHER_CODES` table.
 - Post-processing: round temps and precip to integers.
 
-### 6.3 Stocks — sample data only in v1
+### 6.3 Stocks — fixture-backed, synthetic by default
 
-`lib/sources/stocks.ts` performs **no network request**. It returns
-`fixtures/stocks.json`.
-
-Reason: displaying a provider's quotes on a public page is redistribution.
-Stooq's terms forbid it; Yahoo/Google scraping violates their ToS. A licensed
-provider (Polygon, Alpaca, paid Finnhub, etc.) is required before going live.
-The Stocks page carries a visible amber banner:
+`lib/sources/stocks.ts` performs **no network request**. It returns the
+committed `fixtures/stocks.json`, or `fixtures/stocks.local.json` when a local
+capture exists (gitignored, so it is never committed). Gitignore does not stop a
+running server from serving the file, so keep it off public deployments. The app
+labels the snapshot via `isSampleSource()`; synthetic data shows:
 
 > Sample data for demonstration — not live market quotes.
 
-Curated symbols in the fixture: `SPY`, `XOM`, `CVX`, `XLE`.
+and a real capture shows "Delayed daily closes for context only", with Twelve
+Data linked in the footer.
+
+Reason: displaying a provider's quotes on a public page is redistribution.
+Stooq's terms forbid it; Yahoo/Google scraping violates their ToS.
+`scripts/fetch_stocks.py` can capture Twelve Data daily closes for **local,
+personal use**, but Twelve Data's free Basic plan is **non-display** — it must
+not be deployed to the public demo. A paid/display-licensed provider (Polygon,
+Alpaca, paid Finnhub, etc.) is required before serving real quotes publicly.
+
+`WATCHLIST` in `scripts/fetch_stocks.py` is the canonical list: 20 large caps and
+ETFs in size order (largest first). The first `FEATURED_COUNT` (8) appear on
+`/stocks`; all 20 on `/stocks/more`.
 
 ### 6.4 Deferred tracks
 
@@ -309,10 +326,23 @@ Committed static files. Not a rolling archive; never written at runtime.
 
 ### stocks.json
 
-- Synthetic, generated locally.
-- 4 quotes × 30 weekday points, ending 2026-11-20.
-- SPY 690.4, XOM 118.2, CVX 156.7, XLE 93.1.
+- Synthetic, generated offline by `scripts/gen_stock_fixture.py` (default
+  committed state). No provider closes are used as seeds.
+- 20 quotes × 30 weekday points, ending 2026-11-20, ordered largest first.
+- SPY 683.68, NVDA 126.72, MSFT 388.24, AAPL 350.93, …, JNJ 158.33.
+- Regenerated offline with `python3 scripts/gen_stock_fixture.py` (seeded random
+  walks over hand-picked start prices; it never reads a provider capture).
 - `source`: "Sample data (synthetic) — not live market quotes".
+
+### stocks.local.json
+
+- Optional, **gitignored**. `python3 scripts/fetch_stocks.py` writes it with 30
+  daily closes per symbol from Twelve Data (`source`: "Twelve Data — delayed
+  daily closes").
+- `lib/sources/stocks.ts` prefers it over the committed baseline; the next
+  request picks it up (no rebuild).
+- Never commit or deploy it: Twelve Data Basic is non-display. Local/personal
+  use only.
 
 If you regenerate fixtures, use a script and keep the normalized shapes above.
 Do not hand-edit prices.
@@ -420,7 +450,8 @@ export async function cached<T>(key, ttlMs, load): Promise<T> {
 
 - TTL: `DATA_TTL_MS = 60 * 60 * 1000` (1 hour), from `lib/config.ts`.
 - Keys: `"fuel"`, `"weather"`.
-- Stocks does not use the cache (static import).
+- Stocks does not use the TTL cache; it reads the fixture (or local capture) at
+  request time, deduped per request with React `cache()`.
 - This is a cache, not storage. Entries expire and are replaced. Nothing is
   written to disk.
 
@@ -493,13 +524,16 @@ export function getSession(): Session {
 - 7-day grid: weekday, high, low, precip probability ("% precip").
 - Source + as-of line.
 
-### `app/stocks/page.tsx` (`/stocks`)
+### `app/stocks/page.tsx` (`/stocks`) and `/stocks/more`
 
-- `force-dynamic`.
-- Amber sample-data banner.
-- Uses `getSession()` for the watchlist label.
-- Rows: symbol, name, price, change % (2 decimals), `Sparkline` (hidden on
-  mobile).
+- Both `force-dynamic`, sharing `StockRow` and `StockStatus`.
+- Amber banner switches between sample and delayed wording via
+  `isSampleSource()`.
+- `/stocks` shows the first `FEATURED_COUNT` (8) quotes and links to
+  `/stocks/more` when more exist; `/stocks/more` shows every quote.
+- Fixture order is the ranking (largest first); row numbers are positional.
+- Rows: rank, symbol, name · category, price, change % (2 decimals),
+  `Sparkline` (hidden on mobile).
 - Source + "last close" date from the final quote point.
 
 ### `components/PriceChart.tsx`
@@ -513,7 +547,7 @@ export function getSession(): Session {
 - Server component, no client JS, no library.
 - Pure `<svg><polyline>` normalized to min/max.
 - Returns `null` for fewer than 2 points.
-- Only imported by `/stocks`.
+- Only imported by `StockRow` (`/stocks` and `/stocks/more`).
 
 ### `components/VerdictBadge.tsx`
 
@@ -529,6 +563,7 @@ export function getSession(): Session {
 ```
 USE_LIVE_DATA=0
 EIA_API_KEY=
+TWELVE_API=
 ```
 
 `lib/config.ts`:
@@ -553,12 +588,14 @@ Mode behavior:
 | --- | --- | --- |
 | Fuel | `USE_LIVE_DATA !== "1"` or no `EIA_API_KEY` | both set |
 | Weather | `USE_LIVE_DATA !== "1"` | `USE_LIVE_DATA === "1"` |
-| Stocks | always | never (not implemented) |
+| Stocks | committed baseline, or `stocks.local.json` if present | never |
 
 On live failure, fuel and weather log a warning and return their fixture.
 
 `.gitignore` ignores `node_modules`, `.next`, `out`, `.env*` (except
-`.env.example`), `*.tsbuildinfo`, `next-env.d.ts`, logs, `.DS_Store`.
+`.env.example`), `*.tsbuildinfo`, `next-env.d.ts`, logs, `.DS_Store`,
+`fixtures/stocks.local.json`, `fixtures/*.tmp`, `PUBLIC_URL.txt`, `__pycache__/`,
+and `*.py[cod]`.
 
 ---
 
@@ -576,11 +613,12 @@ Verified state at v1 completion:
 
 - `npm run typecheck` passes with no errors.
 - `npm run build` succeeds; routes are dynamic (ƒ).
-- `/`, `/fuel`, `/weather`, `/stocks` all return HTTP 200.
+- `/`, `/fuel`, `/weather`, `/stocks`, and `/stocks/more` all return HTTP 200.
 - Home shows gasoline `$3.908`, diesel `$6.225`, data through Nov 16.
 - Fuel shows "Reasonable time to fill up" and "Next week (projected)".
 - Weather shows `% precip` and as-of.
-- Stocks shows the sample banner, sparklines, and last close Nov 20.
+- Stocks shows the sample banner (or "Delayed" when a local capture is present),
+  sparklines, and the fixture's last close (Nov 20 for the committed baseline).
 - Footer contains the CC BY 4.0 license link.
 
 ---
@@ -601,6 +639,8 @@ Recommended on the VPS:
 - Caddy or nginx in front for TLS.
 - Oracle Always Free ARM (Ampere A1) is a good fit.
 - Keep `fixtures/` deployed as an offline demo fallback.
+- Do **not** deploy `fixtures/stocks.local.json`; with it absent, the app serves
+  the synthetic baseline. Keep a real capture outside the deployed tree.
 - With `USE_LIVE_DATA=1`, pages are dynamic, so no rebuild is needed when data
   changes.
 
@@ -612,7 +652,9 @@ Recommended on the VPS:
 - Non-commercial use only.
 - Attribution: EIA (linked), Open-Meteo (linked + CC BY 4.0 license linked +
   "values rounded"), stocks labeled synthetic.
-- Market data: sample only in v1, so no real-time redistribution.
+- Market data: synthetic sample by default, so the public demo has no
+  redistribution issue. The optional Twelve Data capture is non-display and
+  must stay local; do not deploy it publicly.
 - No "buy this stock" language. Fuel signals are heuristics with a standing
   "not a guarantee / not financial or investment advice" disclaimer.
 - No personal data collected in v1 (guest only).
@@ -668,7 +710,8 @@ example), plus:
 ## 17. Known limitations
 
 1. Pump prices are New England regional, not a specific NH station.
-2. Stocks are synthetic sample data; no live provider.
+2. Stocks are synthetic sample data by default; an optional local Twelve Data
+   capture is non-display and must not be deployed.
 3. Year-ago and last-week lookups are index-based (`n-53`, `n-2`), assuming no
    missing weeks.
 4. No persistence, so no long-term custom history beyond what the APIs return.
@@ -703,7 +746,7 @@ example), plus:
 - If you change the prediction math, update section 8 and the `agents` findings.
 - Only `PriceChart` should be a client component. Keep everything else server.
 - Dates are ISO `YYYY-MM-DD` strings; format with `lib/format.ts` (UTC).
-- After any change: `npm run typecheck`, `npm run build`, and curl all four
+- After any change: `npm run typecheck`, `npm run build`, and curl all five
   routes.
 - Run the three-reviewer loop described in `agents/` before declaring a
   milestone done.

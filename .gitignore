@@ -24,3 +24,12 @@ PUBLIC_URL.txt
 
 # os
 .DS_Store
+
+# python
+__pycache__/
+*.py[cod]
+
+# local stock capture and generated runtime files
+fixtures/stocks.local.json
+fixtures/*.tmp
+PUBLIC_URL.txt

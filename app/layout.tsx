@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { APP_NAME } from "@/lib/config";
+import { getStocksSnapshot, isSampleSource } from "@/lib/sources/stocks";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,6 +14,12 @@ export const metadata: Metadata = {
     "New England (PADD 1A) fuel prices, weather, and markets for New Hampshire.",
 };
 
+/**
+ * The footer labels the stock source, which is read at request time. Keeping
+ * the layout dynamic stops a build from baking one label into `/_not-found`.
+ */
+export const dynamic = "force-dynamic";
+
 const NAV = [
   { href: "/", label: "Dashboard" },
   { href: "/fuel", label: "Fuel" },
@@ -20,7 +27,10 @@ const NAV = [
   { href: "/stocks", label: "Stocks" },
 ];
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const stocks = await getStocksSnapshot();
+  const stocksSample = isSampleSource(stocks.source);
+
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col">
@@ -85,7 +95,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               >
                 CC BY 4.0
               </a>
-              ; values rounded) · Stocks: sample data.
+              ; values rounded) · Stocks:{" "}
+              {stocksSample ? (
+                "sample data."
+              ) : (
+                <>
+                  <a
+                    href="https://twelvedata.com/"
+                    className="underline hover:text-slate-700"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Twelve Data
+                  </a>{" "}
+                  (delayed).
+                </>
+              )}
             </p>
           </div>
         </footer>

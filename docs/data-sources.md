@@ -17,7 +17,7 @@ requires a key:
 | Gasoline (pump) | EIA API v2 | New England weekly | OPIS (station level) |
 | Diesel | EIA API v2 | New England weekly | OPIS |
 | Weather | Open-Meteo | Concord, NH · 7-day forecast | OpenWeather |
-| Stocks | Sample data (v1) | Daily, synthetic | Licensed provider: Polygon, Alpaca, Finnhub paid |
+| Stocks | Twelve Data Basic (local capture) | Daily, 20 symbols | Display-licensed provider: Polygon, Alpaca, Finnhub paid |
 | Electricity (deferred) | EIA monthly state retail; ISO-NE | NH monthly / regional hourly | Utility rate APIs |
 | Heating oil (deferred) | EIA SHOPP | NH weekly, Oct–Mar | OPIS / Platts |
 | Propane (deferred) | EIA SHOPP | NH weekly, Oct–Mar | Platts |
@@ -59,10 +59,12 @@ require scraping AAA (against their ToS) or a paid provider — not used here.
 - No key required. License: CC BY 4.0 — **attribution and a license link are
   shown in the footer**, with values rounded.
 
-## Stocks (sample data in v1)
+## Stocks (synthetic by default, optional local capture)
 
-v1 ships **synthetic sample quotes** for a curated list, labeled "Sample data for
-demonstration — not live market quotes."
+The committed fixture is a **20-symbol synthetic baseline** in size order
+(largest first). `/stocks` shows the first 8; `/stocks/more` shows all 20. The
+canonical symbol list is `WATCHLIST` in `scripts/fetch_stocks.py`. The fixture is
+labeled "Sample data for demonstration — not live market quotes."
 
 Live quotes are intentionally not wired up yet. Displaying a provider's quotes on
 a public page is redistribution, and the obvious free options do not clearly
@@ -77,6 +79,23 @@ permit it:
 
 If you add a licensed provider, fetch in `lib/sources/stocks.ts` and return the
 existing `StocksSnapshot` shape.
+
+`scripts/fetch_stocks.py` is an offline capture helper: it reads `TWELVE_API`
+from the environment or `.env.local` (gitignored), paces one request every 8
+seconds (free-tier limit is 8/minute), pulls 30 daily closes per symbol from
+Twelve Data, and writes `fixtures/stocks.local.json` with the correct `source`
+and `retrievedAt`. That file is gitignored, and `lib/sources/stocks.ts` prefers it
+over the committed baseline, so a capture is never committed. Gitignore does not
+stop a running server from serving a file that is present, so keep the capture
+off public deployments. Pages render dynamically, so the next request picks it
+up; no rebuild is needed.
+
+**License limit:** Twelve Data's free Basic plan (800 requests/day, 8/min) is for
+**internal, non-display use**; public website/app display requires a paid plan.
+Use the capture locally (personal use) only. Do **not** deploy it to the public
+demo — keep the synthetic fixture there, or license a provider that permits
+public display. The app labels a capture "Delayed" and links Twelve Data in the
+footer, but labelling does not grant display rights.
 
 ## Adding the deferred tracks later
 
