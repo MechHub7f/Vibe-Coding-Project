@@ -7,14 +7,17 @@ Usage:
 The API key is read from the TWELVE_API environment variable, falling back to
 .env.local (which is gitignored). Never commit the key.
 
-Twelve Data free tier: 800 requests/day (8/min). This script makes one request
-per symbol, so the default four-symbol list uses four requests.
+Twelve Data free Basic plan: 800 requests/day, 8 requests/minute, and it is for
+internal non-display use. This script paces requests to stay inside the rate
+limit, but a capture must not be deployed to the public demo.
 """
 
 import json
 import os
 import sys
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,13 +27,31 @@ FIXTURE = ROOT / "fixtures" / "stocks.json"
 API_URL = "https://api.twelvedata.com/time_series"
 
 DAYS = 30  # sparkline length used by the app
+PACE_SECONDS = 8  # free tier allows 8 requests/minute
 
-# Curated watchlist: fuel/market related tickers.
+# Largest companies first, plus two market benchmarks. `featured` entries make
+# up the main stocks page; the rest appear on /stocks/more.
 WATCHLIST = [
-    ("SPY", "S&P 500 ETF"),
-    ("XOM", "ExxonMobil"),
-    ("CVX", "Chevron"),
-    ("XLE", "Energy Select Sector SPDR"),
+    (1, "SPY", "S&P 500 ETF", "Market", True),
+    (2, "NVDA", "NVIDIA", "Technology", True),
+    (3, "MSFT", "Microsoft", "Technology", True),
+    (4, "AAPL", "Apple", "Technology", True),
+    (5, "AMZN", "Amazon", "Consumer", True),
+    (6, "GOOGL", "Alphabet", "Technology", True),
+    (7, "META", "Meta Platforms", "Technology", True),
+    (8, "XOM", "ExxonMobil", "Energy", True),
+    (9, "BRK.B", "Berkshire Hathaway", "Financials", False),
+    (10, "TSLA", "Tesla", "Automotive", False),
+    (11, "JPM", "JPMorgan Chase", "Financials", False),
+    (12, "WMT", "Walmart", "Retail", False),
+    (13, "V", "Visa", "Financials", False),
+    (14, "CVX", "Chevron", "Energy", False),
+    (15, "XLE", "Energy Select Sector SPDR", "Energy ETF", False),
+    (16, "UNH", "UnitedHealth Group", "Healthcare", False),
+    (17, "COST", "Costco Wholesale", "Retail", False),
+    (18, "HD", "Home Depot", "Retail", False),
+    (19, "PG", "Procter & Gamble", "Consumer", False),
+    (20, "JNJ", "Johnson & Johnson", "Healthcare", False),
 ]
 
 SOURCE = "Twelve Data — delayed daily closes"
@@ -57,15 +78,28 @@ def load_key() -> str:
     )
 
 
+def get_json(url: str) -> dict:
+    """GET JSON, waiting out the occasional free-tier 429."""
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=20) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < 2:
+                print("Rate limited; waiting 30s...", flush=True)
+                time.sleep(30)
+                continue
+            raise
+    raise RuntimeError("unreachable")
+
+
 def fetch_series(symbol: str, key: str) -> tuple[float, float, list[dict]]:
     """Return (price, changePct, points) for one symbol."""
     url = (
-        f"{API_URL}?symbol={symbol}&interval=1day&outputsize={DAYS}"
-        f"&order=asc&apikey={key}"
+        f"{API_URL}?symbol={urllib.parse.quote(symbol)}"
+        f"&interval=1day&outputsize={DAYS}&order=asc&apikey={key}"
     )
-
-    with urllib.request.urlopen(url, timeout=15) as resp:
-        data = json.load(resp)
+    data = get_json(url)
 
     if data.get("status") == "error":
         raise RuntimeError(f"{symbol}: {data.get('message', 'API error')}")
@@ -103,8 +137,8 @@ def main() -> None:
 
     try:
         quotes = []
-        for symbol, name in WATCHLIST:
-            print(f"Fetching {symbol}...", flush=True)
+        for index, (rank, symbol, name, category, featured) in enumerate(WATCHLIST):
+            print(f"Fetching {rank}. {symbol}...", flush=True)
             price, change_pct, points = fetch_series(symbol, key)
             quotes.append(
                 {
@@ -113,8 +147,13 @@ def main() -> None:
                     "price": price,
                     "changePct": change_pct,
                     "points": points,
+                    "rank": rank,
+                    "category": category,
+                    "featured": featured,
                 }
             )
+            if index < len(WATCHLIST) - 1:
+                time.sleep(PACE_SECONDS)
 
         write_fixture(
             {

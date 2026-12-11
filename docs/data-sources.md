@@ -17,7 +17,7 @@ requires a key:
 | Gasoline (pump) | EIA API v2 | New England weekly | OPIS (station level) |
 | Diesel | EIA API v2 | New England weekly | OPIS |
 | Weather | Open-Meteo | Concord, NH · 7-day forecast | OpenWeather |
-| Stocks | Sample data (v1) | Daily, synthetic | Licensed provider: Polygon, Alpaca, Finnhub paid |
+| Stocks | Twelve Data Basic (local capture) | Daily, 20 symbols | Display-licensed provider: Polygon, Alpaca, Finnhub paid |
 | Electricity (deferred) | EIA monthly state retail; ISO-NE | NH monthly / regional hourly | Utility rate APIs |
 | Heating oil (deferred) | EIA SHOPP | NH weekly, Oct–Mar | OPIS / Platts |
 | Propane (deferred) | EIA SHOPP | NH weekly, Oct–Mar | Platts |
@@ -79,8 +79,9 @@ If you add a licensed provider, fetch in `lib/sources/stocks.ts` and return the
 existing `StocksSnapshot` shape.
 
 `scripts/fetch_stocks.py` is an offline capture helper: it reads `TWELVE_API`
-from the environment or `.env.local` (gitignored), pulls 30 daily closes per
-symbol from Twelve Data, and rewrites `fixtures/stocks.json` with the correct
+from the environment or `.env.local` (gitignored), paces one request every 8
+seconds (free-tier limit is 8/minute), pulls 30 daily closes per symbol from
+Twelve Data, and rewrites `fixtures/stocks.json` with the correct
 `source` and `retrievedAt`. Because the fixture is imported at build time, run
 `npm run build` and restart the app afterwards.
 

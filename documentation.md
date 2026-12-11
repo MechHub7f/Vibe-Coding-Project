@@ -51,10 +51,11 @@ card links to its detail page.
 **Weather (`/weather`)** — current temperature and condition, then seven daily
 cards with highs, lows, and precipitation chance.
 
-**Stocks (`/stocks`)** — a curated list (SPY, XOM, CVX, XLE) with price, daily
-change, and a small trend line. **This is sample data** by default, not live
-quotes, and the page says so. See the stock-fixtures note for the local capture
-option.
+**Stocks (`/stocks`)** — the 8 featured tickers, largest companies first, with
+price, daily change, and a small trend line. A link opens `/stocks/more` with all
+20 tracked symbols (mega-caps plus the SPY and XLE benchmarks). **This is sample
+data** by default, not live quotes, and the page says so. See the stock-fixtures
+note for the local capture option.
 
 ---
 

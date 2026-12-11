@@ -8,8 +8,9 @@ public and read-only; accounts are scaffolded for a later version.
 - **Gasoline** and **diesel** — New England (PADD 1A) weekly retail prices, with a
   short-term "good time to fill up?" signal.
 - **Weather** — current conditions and a 7-day outlook for Concord, NH.
-- **Stocks** — a curated watchlist using clearly labeled **sample data** by
-  default (see "Stock fixtures" below before swapping in a real feed).
+- **Stocks** — 20 large companies and ETFs ranked by size, with the top 8 on
+  `/stocks` and the full list on `/stocks/more`. Clearly labeled **sample data**
+  by default (see "Stock fixtures" below before swapping in a real feed).
 
 Predictions are simple, short-horizon heuristics (recent average + trend), not
 guarantees. See `lib/predict.ts`.

@@ -85,7 +85,8 @@ These must not be violated without explicit approval:
 │   ├── page.tsx              "/" dashboard — 4 summary cards
 │   ├── fuel/page.tsx         "/fuel" gasoline + diesel, stats, charts
 │   ├── weather/page.tsx      "/weather" current + 7-day outlook
-│   └── stocks/page.tsx       "/stocks" curated list + sparklines
+│   ├── stocks/page.tsx       "/stocks" featured list + sparklines
+│   └── stocks/more/page.tsx  "/stocks/more" full tracked list
 ├── components/
 │   ├── PriceChart.tsx        Client component, Recharts line chart (fuel only)
 │   ├── Sparkline.tsx         Server component, inline SVG sparkline (stocks)
@@ -506,13 +507,16 @@ export function getSession(): Session {
 - 7-day grid: weekday, high, low, precip probability ("% precip").
 - Source + as-of line.
 
-### `app/stocks/page.tsx` (`/stocks`)
+### `app/stocks/page.tsx` (`/stocks`) and `/stocks/more`
 
-- `force-dynamic`.
-- Amber sample-data banner.
-- Uses `getSession()` for the watchlist label.
-- Rows: symbol, name, price, change % (2 decimals), `Sparkline` (hidden on
-  mobile).
+- Both `force-dynamic`, sharing `StockRow` and `StockStatus`.
+- Amber banner switches between sample and delayed wording via
+  `isSampleSource()`.
+- `/stocks` shows quotes flagged `featured` (8) and links to `/stocks/more`
+  when more exist; `/stocks/more` shows every quote.
+- Sorted by `rank` ascending (largest first).
+- Rows: rank, symbol, name · category, price, change % (2 decimals),
+  `Sparkline` (hidden on mobile).
 - Source + "last close" date from the final quote point.
 
 ### `components/PriceChart.tsx`
@@ -526,7 +530,7 @@ export function getSession(): Session {
 - Server component, no client JS, no library.
 - Pure `<svg><polyline>` normalized to min/max.
 - Returns `null` for fewer than 2 points.
-- Only imported by `/stocks`.
+- Only imported by `StockRow` (`/stocks` and `/stocks/more`).
 
 ### `components/VerdictBadge.tsx`
 
