@@ -28,19 +28,19 @@ export default async function HomePage() {
   );
 
   const CARD_BASE =
-    "rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:border-slate-200 hover:shadow";
+    "rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-border-hover hover:shadow";
 
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
           <Link href="/fuel" className={CARD_BASE}>
-            <h2 className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+            <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
               Gasoline · New England
             </h2>
-            <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-text-primary">
               {usd(gasoline.current, 3)}
-              <span className="ml-1 text-base font-normal text-slate-500">
+              <span className="ml-1 text-base font-normal text-text-secondary">
                 /gal
               </span>
             </p>
@@ -49,17 +49,17 @@ export default async function HomePage() {
                 verdict={gasoline.verdict}
                 label={gasoline.headline}
               />
-              <span className="text-xs text-slate-500">{gasoline.detail}</span>
+              <span className="text-xs text-text-muted">{gasoline.detail}</span>
             </div>
           </Link>
 
           <Link href="/fuel" className={CARD_BASE}>
-            <h2 className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+            <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
               Diesel · New England
             </h2>
-            <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-text-primary">
               {usd(diesel.current, 3)}
-              <span className="ml-1 text-base font-normal text-slate-500">
+              <span className="ml-1 text-base font-normal text-text-secondary">
                 /gal
               </span>
             </p>
@@ -68,42 +68,38 @@ export default async function HomePage() {
                 verdict={diesel.verdict}
                 label={diesel.headline}
               />
-              <span className="text-xs text-slate-500">{diesel.detail}</span>
+              <span className="text-xs text-text-muted">{diesel.detail}</span>
             </div>
           </Link>
         </div>
 
         <Link href="/weather" className={CARD_BASE}>
-          <h2 className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+          <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
             Weather · {weather.location}
           </h2>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-text-primary">
             {weather.currentTempF}°
           </p>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-text-secondary">
             {weather.currentCondition} · {weather.days.length}-day outlook
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-text-faint">
             as of {shortDate(weather.retrievedAt)}
           </p>
         </Link>
 
         <Link href="/stocks" className={CARD_BASE}>
-          <h2 className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+          <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
             Stocks · {stocksSample ? "Sample data" : "Delayed"}
           </h2>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+          <p className="mt-2 text-3xl font-semibold tracking-tight text-text-primary">
             {topStock ? usd(topStock.price) : "—"}
           </p>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-text-secondary">
             {topStock ? (
               <>
                 {topStock.symbol} ·{" "}
-                <span
-                  className={
-                    stockUp ? "text-emerald-700" : "text-rose-600"
-                  }
-                >
+                <span className={stockUp ? "text-up" : "text-down"}>
                   {pct(topStock.changePct, 2)}
                 </span>{" "}
                 last close
@@ -115,7 +111,7 @@ export default async function HomePage() {
         </Link>
       </div>
 
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-text-faint">
         New England (PADD 1A) weekly averages through {fuelAsOf}. Signals are
         short-term heuristics, not guarantees.
       </p>

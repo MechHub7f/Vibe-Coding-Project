@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -19,7 +19,6 @@ type Props = {
   height?: number;
 };
 
-/** `weeks === 0` means the full series. */
 const RANGES = [
   { weeks: 4, label: "1M" },
   { weeks: 12, label: "3M" },
@@ -28,9 +27,48 @@ const RANGES = [
   { weeks: 0, label: "All" },
 ];
 
-export function PriceChart({ data, color = "#0f766e", height = 220 }: Props) {
+/** Read a CSS variable from the document root. */
+function readVar(name: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  return (
+    getComputedStyle(document.documentElement)
+      .getPropertyValue(name)
+      .trim() || fallback
+  );
+}
+
+/** Monitor `data-theme` on `<html>` so the chart re-reads colours on switch. */
+function useThemeColors() {
+  const [grid, setGrid] = useState("#e2e8f0");
+  const [tick, setTick] = useState("#64748b");
+  const [tooltipBg, setTooltipBg] = useState("#ffffff");
+  const [tooltipText, setTooltipText] = useState("#0f172a");
+  const [tooltipBorder, setTooltipBorder] = useState("#e2e8f0");
+
+  useEffect(() => {
+    const sync = () => {
+      setGrid(readVar("--chart-grid", "#e2e8f0"));
+      setTick(readVar("--chart-tick", "#64748b"));
+      setTooltipBg(readVar("--bg-card", "#ffffff"));
+      setTooltipText(readVar("--text", "#0f172a"));
+      setTooltipBorder(readVar("--border", "#e2e8f0"));
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return { grid, tick, tooltipBg, tooltipText, tooltipBorder };
+}
+
+export function PriceChart({ data, color = "var(--chart-accent)", height = 220 }: Props) {
   const [weeks, setWeeks] = useState(0);
   const visible = weeks === 0 ? data : data.slice(-weeks);
+  const tc = useThemeColors();
 
   const first = visible[0]?.value;
   const last = visible.at(-1)?.value;
@@ -49,20 +87,29 @@ export function PriceChart({ data, color = "#0f766e", height = 220 }: Props) {
               type="button"
               onClick={() => setWeeks(range.weeks)}
               aria-pressed={weeks === range.weeks}
-              className={`rounded-lg border px-2 py-1 text-xs transition ${
+              className="rounded-lg border px-2 py-1 text-xs transition"
+              style={
                 weeks === range.weeks
-                  ? "border-slate-800 bg-slate-800 text-white"
-                  : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
-              }`}
+                  ? {
+                      borderColor: "var(--pill-active-bg)",
+                      backgroundColor: "var(--pill-active-bg)",
+                      color: "var(--pill-active-text)",
+                    }
+                  : {
+                      borderColor: "var(--border)",
+                      backgroundColor: "var(--surface)",
+                      color: "var(--text-muted)",
+                    }
+              }
             >
               {range.label}
             </button>
           ))}
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-text-faint">
           {visible.length} weeks ·{" "}
           {change === null ? "—" : (
-            <span className={change >= 0 ? "text-rose-600" : "text-emerald-700"}>
+            <span className={change >= 0 ? "text-down" : "text-up"}>
               {pct(change, 2)}
             </span>
           )}
@@ -75,18 +122,22 @@ export function PriceChart({ data, color = "#0f766e", height = 220 }: Props) {
             data={visible}
             margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke={tc.grid}
+              vertical={false}
+            />
             <XAxis
               dataKey="date"
               tickFormatter={shortDate}
-              tick={{ fontSize: 12, fill: "#64748b" }}
+              tick={{ fontSize: 12, fill: tc.tick }}
               tickLine={false}
               axisLine={false}
               minTickGap={28}
             />
             <YAxis
               domain={["auto", "auto"]}
-              tick={{ fontSize: 12, fill: "#64748b" }}
+              tick={{ fontSize: 12, fill: tc.tick }}
               tickLine={false}
               axisLine={false}
               width={56}
@@ -97,8 +148,10 @@ export function PriceChart({ data, color = "#0f766e", height = 220 }: Props) {
               formatter={(value) => usd(Number(value), 3)}
               contentStyle={{
                 borderRadius: 8,
-                border: "1px solid #e2e8f0",
+                border: `1px solid ${tc.tooltipBorder}`,
                 fontSize: 12,
+                backgroundColor: tc.tooltipBg,
+                color: tc.tooltipText,
               }}
             />
             <Line

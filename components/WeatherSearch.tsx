@@ -14,12 +14,6 @@ type Suggestion = {
 
 const DEBOUNCE_MS = 300;
 
-/**
- * Town search for the weather page. Curated NH towns match instantly and
- * offline; anything else is looked up live via /api/geocode (New Hampshire
- * only). When that lookup is unreachable the list simply stays curated, so
- * the box never breaks or shows an empty dead-end.
- */
 export function WeatherSearch() {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -84,10 +78,7 @@ export function WeatherSearch() {
 
   return (
     <div className="relative">
-      <label
-        htmlFor="town-search"
-        className="text-sm font-medium text-slate-700"
-      >
+      <label htmlFor="town-search" className="text-sm font-medium text-text-primary">
         Search for your town:
       </label>
       <input
@@ -108,14 +99,15 @@ export function WeatherSearch() {
         role="combobox"
         aria-expanded={open && suggestions.length > 0}
         aria-controls="town-suggestions"
-        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:bg-white"
+        className="mt-1.5 w-full rounded-xl border bg-surface-subtle px-4 py-2.5 text-sm outline-none transition placeholder:text-text-faint focus:border-border-hover focus:bg-surface"
+        style={{ borderColor: "var(--input-border)" }}
       />
 
       {open && suggestions.length > 0 && (
         <ul
           id="town-suggestions"
           role="listbox"
-          className="absolute z-10 mt-1.5 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
+          className="absolute z-10 mt-1.5 w-full overflow-hidden rounded-xl border border-border bg-surface shadow-lg"
         >
           {suggestions.map((suggestion) => (
             <li key={suggestion.key} role="option">
@@ -123,10 +115,12 @@ export function WeatherSearch() {
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(suggestion)}
-                className="flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-slate-50"
+                className="flex w-full items-baseline justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-surface-subtle"
               >
-                <span className="text-sm text-slate-800">{suggestion.label}</span>
-                <span className="text-xs text-slate-400">{suggestion.sublabel}</span>
+                <span className="text-sm text-text-primary">{suggestion.label}</span>
+                <span className="text-xs text-text-faint">
+                  {suggestion.sublabel}
+                </span>
               </button>
             </li>
           ))}
@@ -134,7 +128,7 @@ export function WeatherSearch() {
       )}
 
       {open && offline && query.trim().length >= 2 && (
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-text-faint">
           Live town search is unreachable at the moment — showing our curated
           New Hampshire list.
         </p>

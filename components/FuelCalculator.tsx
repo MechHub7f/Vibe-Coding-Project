@@ -12,7 +12,6 @@ const FUEL_OPTIONS: { id: FuelId; label: string }[] = [
 ];
 
 const TANKS = [12, 15, 18, 21, 24];
-
 const LEVELS = [
   { value: 0, label: "Empty" },
   { value: 0.25, label: "¼" },
@@ -20,13 +19,21 @@ const LEVELS = [
   { value: 0.75, label: "¾" },
 ];
 
-function Row({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Row({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+}) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-slate-50 py-2.5 last:border-0">
-      <span className="text-sm text-slate-600">{label}</span>
+    <div className="flex items-baseline justify-between gap-3 border-b border-border-subtle py-2.5 last:border-0">
+      <span className="text-sm text-text-secondary">{label}</span>
       <span className="text-right">
-        <span className="font-medium tabular-nums text-slate-800">{value}</span>
-        {hint && <span className="ml-2 text-xs text-slate-400">{hint}</span>}
+        <span className="font-medium tabular-nums text-text-primary">{value}</span>
+        {hint && <span className="ml-2 text-xs text-text-faint">{hint}</span>}
       </span>
     </div>
   );
@@ -39,10 +46,6 @@ function numberOr(raw: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-/**
- * Interactive fill-up and commute estimate. All math runs in the browser from
- * the weekly regional average, so nothing is stored or sent anywhere.
- */
 export function FuelCalculator({
   gasoline,
   diesel,
@@ -87,19 +90,18 @@ export function FuelCalculator({
       : monthlyGallons * yearAgoPrice;
 
   return (
-    <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-800">
+    <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+      <h2 className="text-base font-semibold text-text-primary">
         Fill-up &amp; commute calculator
       </h2>
-      <p className="mt-0.5 text-xs text-slate-400">
-        Uses the weekly New England average — estimates only, not financial
-        advice.
+      <p className="mt-0.5 text-xs text-text-faint">
+        Uses the weekly New England average — estimates only, not financial advice.
       </p>
 
       <div className="mt-4 grid gap-5 md:grid-cols-2">
         <div className="space-y-4">
           <div>
-            <p className="text-xs font-medium text-slate-500">Fuel type</p>
+            <p className="text-xs font-medium text-text-muted">Fuel type</p>
             <div className="mt-1.5 flex gap-1.5">
               {FUEL_OPTIONS.map((option) => (
                 <button
@@ -107,11 +109,22 @@ export function FuelCalculator({
                   type="button"
                   onClick={() => setFuel(option.id)}
                   aria-pressed={fuel === option.id}
-                  className={`rounded-xl border px-3.5 py-1.5 text-sm transition ${
+                  className={
                     fuel === option.id
-                      ? "border-slate-800 bg-slate-800 text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                  }`}
+                      ? "rounded-xl border px-3.5 py-1.5 text-sm transition text-pill-active-text"
+                      : "rounded-xl border px-3.5 py-1.5 text-sm transition text-pill-inactive hover:text-text-primary"
+                  }
+                  style={
+                    fuel === option.id
+                      ? {
+                          borderColor: "var(--pill-active-bg)",
+                          backgroundColor: "var(--pill-active-bg)",
+                        }
+                      : {
+                          borderColor: "var(--border)",
+                          backgroundColor: "var(--surface)",
+                        }
+                  }
                 >
                   {option.label}
                 </button>
@@ -120,11 +133,12 @@ export function FuelCalculator({
           </div>
 
           <div>
-            <p className="text-xs font-medium text-slate-500">Tank size</p>
+            <p className="text-xs font-medium text-text-muted">Tank size</p>
             <select
               value={tank}
               onChange={(event) => setTank(Number(event.target.value))}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+              className="mt-1.5 w-full rounded-xl border bg-surface-subtle px-3 py-2 text-sm text-text-primary"
+              style={{ borderColor: "var(--input-border)" }}
             >
               {TANKS.map((gallons) => (
                 <option key={gallons} value={gallons}>
@@ -135,19 +149,30 @@ export function FuelCalculator({
           </div>
 
           <div>
-            <p className="text-xs font-medium text-slate-500">Fuel in the tank</p>
-            <div className="mt-1.5 flex gap-2">
+            <p className="text-xs font-medium text-text-muted">Fuel in the tank</p>
+            <div className="mt-1.5 flex gap-1.5">
               {LEVELS.map((option) => (
                 <button
                   key={option.value}
                   type="button"
                   onClick={() => setLevel(option.value)}
                   aria-pressed={level === option.value}
-                  className={`w-16 rounded-xl border px-3 py-1.5 text-sm transition ${
+                  className={
                     level === option.value
-                      ? "border-slate-800 bg-slate-800 text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                  }`}
+                      ? "w-16 rounded-xl border px-3 py-1.5 text-sm transition text-pill-active-text"
+                      : "w-16 rounded-xl border px-3 py-1.5 text-sm transition text-pill-inactive hover:text-text-primary"
+                  }
+                  style={
+                    level === option.value
+                      ? {
+                          borderColor: "var(--pill-active-bg)",
+                          backgroundColor: "var(--pill-active-bg)",
+                        }
+                      : {
+                          borderColor: "var(--border)",
+                          backgroundColor: "var(--surface)",
+                        }
+                  }
                 >
                   {option.label}
                 </button>
@@ -157,7 +182,7 @@ export function FuelCalculator({
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-text-muted">
                 Daily commute (mi)
               </span>
               <input
@@ -167,11 +192,14 @@ export function FuelCalculator({
                 max={500}
                 value={milesRaw}
                 onChange={(event) => setMilesRaw(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                className="mt-1.5 w-full rounded-xl border bg-surface-subtle px-3 py-2 text-sm text-text-primary"
+                style={{ borderColor: "var(--input-border)" }}
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-slate-500">Vehicle MPG</span>
+              <span className="text-xs font-medium text-text-muted">
+                Vehicle MPG
+              </span>
               <input
                 type="number"
                 inputMode="decimal"
@@ -179,14 +207,15 @@ export function FuelCalculator({
                 max={100}
                 value={mpgRaw}
                 onChange={(event) => setMpgRaw(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                className="mt-1.5 w-full rounded-xl border bg-surface-subtle px-3 py-2 text-sm text-text-primary"
+                style={{ borderColor: "var(--input-border)" }}
               />
             </label>
           </div>
         </div>
 
         <div>
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-text-muted">
             Your estimate · {gallons.toFixed(1)} gal needed
           </p>
           <div className="mt-1.5">
@@ -207,9 +236,7 @@ export function FuelCalculator({
             <Row
               label="Same fill a year ago"
               value={yearAgoFill === null ? "—" : usd(yearAgoFill)}
-              hint={
-                yearAgoPrice === null ? undefined : `${usd(yearAgoPrice, 3)}/gal`
-              }
+              hint={yearAgoPrice === null ? undefined : `${usd(yearAgoPrice, 3)}/gal`}
             />
             <Row
               label="Monthly commute cost"

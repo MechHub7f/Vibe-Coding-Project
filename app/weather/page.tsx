@@ -32,7 +32,6 @@ export default async function WeatherPage({
     if (live) {
       weather = live;
     } else {
-      // No fixture exists for an arbitrary point: fall back visibly, never blank.
       notice = `Live forecast for ${coords.label} is unreachable — showing ${town.name} instead.`;
       weather = await getWeatherSnapshot(DEFAULT_TOWN_ID);
     }
@@ -45,34 +44,31 @@ export default async function WeatherPage({
   const asOf = shortDate(weather.retrievedAt);
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+    <div className="space-y-4">
+      <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
         <WeatherSearch />
       </section>
 
       {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-sm text-amber-800"
-        >
+        <p role="status" className="rounded-xl border px-4 py-2.5 text-sm text-amber-text border-border-amber bg-amber-subtle">
           {notice}
         </p>
       )}
 
-      <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-        <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">
+      <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+        <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
           {coords ? `Live — ${heading}` : heading}
         </p>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-6xl font-semibold tracking-tight text-slate-900">
+            <p className="text-6xl font-semibold tracking-tight text-text-primary">
               {weather.currentTempF}°
             </p>
-            <p className="mt-1.5 text-base text-slate-600">
+            <p className="mt-1.5 text-base text-text-secondary">
               {weather.currentCondition}
             </p>
           </div>
-          <p className="max-w-xs text-xs text-slate-500">
+          <p className="max-w-xs text-xs text-text-muted">
             {subtitle}. Colder days generally mean higher heating demand.
           </p>
         </div>
@@ -82,23 +78,21 @@ export default async function WeatherPage({
         {weather.days.map((day) => (
           <div
             key={day.date}
-            className="rounded-xl border border-slate-100 bg-white px-3 py-3.5 text-center shadow-sm"
+            className="rounded-xl border border-border bg-surface px-3 py-3.5 text-center shadow-sm"
           >
-            <p className="text-xs font-medium text-slate-400">
+            <p className="text-xs font-medium text-text-muted">
               {weekday(day.date)}
             </p>
-            <p className="mt-2 text-xl font-semibold text-slate-800">
+            <p className="mt-2 text-xl font-semibold text-text-primary">
               {day.maxF}°
             </p>
-            <p className="text-sm text-slate-500">{day.minF}°</p>
-            <p className="mt-1.5 text-2xs text-slate-400">
-              {day.precipProb}% precip
-            </p>
+            <p className="text-sm text-text-secondary">{day.minF}°</p>
+            <p className="mt-1.5 text-2xs text-text-faint">{day.precipProb}% precip</p>
           </div>
         ))}
       </section>
 
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-text-faint">
         Source: {weather.source} · as of {asOf}.
       </p>
     </div>

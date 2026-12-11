@@ -26,8 +26,13 @@ export function NavLinks() {
             aria-current={active ? "page" : undefined}
             className={
               active
-                ? "rounded-full bg-slate-100 px-3 py-1.5 font-medium text-slate-900"
-                : "rounded-full px-3 py-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                ? "rounded-full px-3 py-1.5 font-medium transition text-pill-active-text"
+                : "rounded-full px-3 py-1.5 transition text-pill-inactive hover:text-text-primary"
+            }
+            style={
+              active
+                ? { backgroundColor: "var(--pill-active-bg)" }
+                : undefined
             }
           >
             {item.label}

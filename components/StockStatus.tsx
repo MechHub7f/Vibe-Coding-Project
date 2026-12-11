@@ -10,12 +10,12 @@ export function StockStatus({ snapshot }: { snapshot: StocksSnapshot }) {
 
   return (
     <>
-      <p className="rounded-xl border border-amber-100 bg-amber-50/70 px-4 py-2.5 text-sm text-amber-800">
+      <p className="rounded-xl border px-4 py-2.5 text-sm text-amber-text border-border-amber bg-amber-subtle">
         {isSample
           ? "Sample data for demonstration — not live market quotes."
           : "Delayed daily closes for context only — not live market quotes."}
       </p>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-text-faint">
         Source: {snapshot.source} · last close {shortDate(lastPoint)}. For
         context only — not financial advice.
       </p>
