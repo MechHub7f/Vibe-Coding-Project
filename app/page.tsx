@@ -214,8 +214,7 @@ export default async function HomePage() {
       </div>
 
       <p className="text-xs text-text-faint">
-        New England (PADD 1A) weekly averages through {fuelAsOf}. Signals are
-        short-term heuristics, not guarantees.
+        New England (PADD 1A) weekly averages through {fuelAsOf}.
       </p>
     </div>
   );
