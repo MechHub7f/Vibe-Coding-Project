@@ -57,6 +57,8 @@ export type WeatherSnapshot = {
   location: string;
   currentTempF: number;
   currentCondition: string;
+  /** Raw WMO weather code (0–99) for emoji icon rendering. Undefined in older fixtures. */
+  weatherCode?: number;
   days: WeatherDay[];
   source: string;
   retrievedAt: string;

@@ -104,6 +104,7 @@ async function fetchForecast(place: Place): Promise<WeatherSnapshot> {
     location: place.name,
     currentTempF: Math.round(json.current?.temperature_2m ?? days[0]?.maxF ?? 0),
     currentCondition: codeLabel(json.current?.weather_code),
+    weatherCode: json.current?.weather_code,
     days,
     source: "Open-Meteo",
     retrievedAt: new Date().toISOString(),
