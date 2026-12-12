@@ -20,7 +20,22 @@ export function WeatherSearch() {
   const [open, setOpen] = useState(false);
   const [places, setPlaces] = useState<GeoPlace[]>([]);
   const [offline, setOffline] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Close the dropdown when clicking outside the component.
+  useEffect(() => {
+    function onDocumentMouseDown(event: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDocumentMouseDown);
+    return () => document.removeEventListener("mousedown", onDocumentMouseDown);
+  }, []);
 
   useEffect(() => {
     if (query.trim().length < 2) {
@@ -77,7 +92,7 @@ export function WeatherSearch() {
   }
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <label htmlFor="town-search" className="text-sm font-medium text-text-primary">
         Search for your town:
       </label>
