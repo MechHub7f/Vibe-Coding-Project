@@ -28,7 +28,7 @@ const RANGES = [
 ];
 
 /** Read a CSS variable from the document root. */
-function readVar(name: string, fallback: string): string {
+function cssVar(name: string, fallback: string): string {
   if (typeof document === "undefined") return fallback;
   return (
     getComputedStyle(document.documentElement)
@@ -37,23 +37,17 @@ function readVar(name: string, fallback: string): string {
   );
 }
 
-/** Monitor `data-theme` on `<html>` so the chart re-reads colours on switch. */
-function useThemeColors() {
-  const [grid, setGrid] = useState("#e2e8f0");
-  const [tick, setTick] = useState("#64748b");
-  const [tooltipBg, setTooltipBg] = useState("#ffffff");
-  const [tooltipText, setTooltipText] = useState("#0f172a");
-  const [tooltipBorder, setTooltipBorder] = useState("#e2e8f0");
+/**
+ * Re-renders the component whenever `data-theme` on `<html>` changes.
+ * Keeps chart colours (grid, ticks, tooltip) in sync with the active theme.
+ */
+function useTheme() {
+  const [tick, setTick] = useState(() => cssVar("--chart-tick", "#64748b"));
 
   useEffect(() => {
-    const sync = () => {
-      setGrid(readVar("--chart-grid", "#e2e8f0"));
-      setTick(readVar("--chart-tick", "#64748b"));
-      setTooltipBg(readVar("--bg-card", "#ffffff"));
-      setTooltipText(readVar("--text", "#0f172a"));
-      setTooltipBorder(readVar("--border", "#e2e8f0"));
-    };
-    sync();
+    function sync() {
+      setTick(cssVar("--chart-tick", "#64748b"));
+    }
     const observer = new MutationObserver(sync);
     observer.observe(document.documentElement, {
       attributes: true,
@@ -62,13 +56,19 @@ function useThemeColors() {
     return () => observer.disconnect();
   }, []);
 
-  return { grid, tick, tooltipBg, tooltipText, tooltipBorder };
+  return {
+    grid: cssVar("--chart-grid", "#e2e8f0"),
+    tick,
+    tooltipBg: cssVar("--bg-card", "#ffffff"),
+    tooltipText: cssVar("--text", "#0f172a"),
+    tooltipBorder: cssVar("--border", "#e2e8f0"),
+  };
 }
 
 export function PriceChart({ data, color = "var(--chart-accent)", height = 220 }: Props) {
   const [weeks, setWeeks] = useState(0);
   const visible = weeks === 0 ? data : data.slice(-weeks);
-  const tc = useThemeColors();
+  const tc = useTheme();
 
   const first = visible[0]?.value;
   const last = visible.at(-1)?.value;
