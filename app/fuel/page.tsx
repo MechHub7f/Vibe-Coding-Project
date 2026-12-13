@@ -140,12 +140,12 @@ export default async function FuelPage() {
         <FuelBlock series={fuel.diesel} prediction={diesel} color="var(--chart-accent-alt)" />
       </div>
 
-      <FuelCalculator gasoline={gasoline} diesel={diesel} />
-
       <div className="grid gap-4 sm:grid-cols-2">
         <FuelHistory points={fuel.gasoline.points} label="Gasoline" color="var(--chart-accent)" />
         <FuelHistory points={fuel.diesel.points} label="Diesel" color="var(--chart-accent-alt)" />
       </div>
+
+      <FuelCalculator gasoline={gasoline} diesel={diesel} />
 
       <p className="text-xs text-text-faint">
         Source: {fuel.source} · data through {dataAsOf}.

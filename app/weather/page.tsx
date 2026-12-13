@@ -95,8 +95,6 @@ export default async function WeatherPage({
             <span>{subtitle}</span>
             <span>·</span>
             <span>Feels like {weather.currentTempF}°</span>
-            <span>·</span>
-            <span>As of {asOf}</span>
           </div>
         </section>
 
