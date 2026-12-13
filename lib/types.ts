@@ -51,12 +51,20 @@ export type WeatherDay = {
   minF: number;
   maxF: number;
   precipProb: number;
+  /** Raw WMO weather code for the day. */
+  weatherCode?: number;
+  /** Maximum wind speed in mph. */
+  windSpeed?: number;
+  /** Dominant wind direction in degrees (0=N, 90=E, etc.). */
+  windDir?: number;
 };
 
 export type WeatherSnapshot = {
   location: string;
   currentTempF: number;
   currentCondition: string;
+  /** Raw WMO weather code (0–99) for emoji icon rendering. Undefined in older fixtures. */
+  weatherCode?: number;
   days: WeatherDay[];
   source: string;
   retrievedAt: string;

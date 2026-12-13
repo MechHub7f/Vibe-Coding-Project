@@ -1,51 +1,73 @@
 {
   "location": "Concord, NH",
-  "currentTempF": 35,
+  "currentTempF": 34,
   "currentCondition": "Clear",
+  "weatherCode": 0,
   "days": [
     {
-      "date": "2026-12-11",
-      "maxF": 44,
-      "minF": 22,
-      "precipProb": 3
-    },
-    {
       "date": "2026-12-12",
-      "maxF": 41,
-      "minF": 27,
-      "precipProb": 2
+      "maxF": 45,
+      "minF": 28,
+      "precipProb": 1,
+      "weatherCode": 1,
+      "windSpeed": 17,
+      "windDir": 281
     },
     {
       "date": "2026-12-13",
-      "maxF": 50,
-      "minF": 24,
-      "precipProb": 2
+      "maxF": 48,
+      "minF": 28,
+      "precipProb": 3,
+      "weatherCode": 3,
+      "windSpeed": 15,
+      "windDir": 154
     },
     {
       "date": "2026-12-14",
       "maxF": 58,
-      "minF": 36,
-      "precipProb": 97
+      "minF": 40,
+      "precipProb": 100,
+      "weatherCode": 63,
+      "windSpeed": 22,
+      "windDir": 145
     },
     {
       "date": "2026-12-15",
-      "maxF": 62,
-      "minF": 39,
-      "precipProb": 97
+      "maxF": 63,
+      "minF": 52,
+      "precipProb": 100,
+      "weatherCode": 63,
+      "windSpeed": 25,
+      "windDir": 205
     },
     {
       "date": "2026-12-16",
-      "maxF": 41,
+      "maxF": 52,
       "minF": 32,
-      "precipProb": 38
+      "precipProb": 61,
+      "weatherCode": 55,
+      "windSpeed": 23,
+      "windDir": 312
     },
     {
       "date": "2026-12-17",
-      "maxF": 39,
-      "minF": 28,
-      "precipProb": 14
+      "maxF": 40,
+      "minF": 30,
+      "precipProb": 9,
+      "weatherCode": 3,
+      "windSpeed": 21,
+      "windDir": 301
+    },
+    {
+      "date": "2026-12-18",
+      "maxF": 40,
+      "minF": 26,
+      "precipProb": 22,
+      "weatherCode": 73,
+      "windSpeed": 14,
+      "windDir": 321
     }
   ],
   "source": "Open-Meteo",
-  "retrievedAt": "2026-12-11T22:42:05.642Z"
+  "retrievedAt": "2026-12-12T23:54:56.636Z"
 }

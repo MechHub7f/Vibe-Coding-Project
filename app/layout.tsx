@@ -68,60 +68,49 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             backgroundColor: "var(--footer-bg)",
           }}
         >
-          <div className="mx-auto max-w-5xl space-y-1.5 px-4 py-6 text-text-muted">
-            <p>
-              Guest mode · New Hampshire focus · Pump fuel prices are New England
-              (PADD 1A) regional averages.
-            </p>
-            <p>
-              Informational only and may be delayed. Signals are short-term
-              heuristics, not guarantees. Not financial or investment advice.
-            </p>
-            <p>
-              Fuel:{" "}
-              <a
-                href="https://www.eia.gov/"
-                className="underline hover:text-text-secondary"
-                target="_blank"
-                rel="noreferrer"
-              >
-                EIA
-              </a>{" "}
-              · Weather:{" "}
-              <a
-                href="https://open-meteo.com/"
-                className="underline hover:text-text-secondary"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open-Meteo
-              </a>{" "}
-              (
-              <a
-                href="https://creativecommons.org/licenses/by/4.0/"
-                className="underline hover:text-text-secondary"
-                target="_blank"
-                rel="noreferrer"
-              >
-                CC BY 4.0
-              </a>
-              ; values rounded) · Stocks:{" "}
-              {stocksSample ? (
-                "sample data."
-              ) : (
-                <>
-                  <a
-                    href="https://twelvedata.com/"
-                    className="underline hover:text-text-secondary"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Twelve Data
-                  </a>{" "}
-                  (delayed).
-                </>
-              )}
-            </p>
+          <div className="mx-auto max-w-5xl px-4 py-5 text-text-faint">
+            Fuel:{" "}
+            <a
+              href="https://www.eia.gov/"
+              className="underline hover:text-text-secondary"
+              target="_blank"
+              rel="noreferrer"
+            >
+              EIA
+            </a>{" "}
+            · Weather:{" "}
+            <a
+              href="https://open-meteo.com/"
+              className="underline hover:text-text-secondary"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open-Meteo
+            </a>{" "}
+            (<a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              className="underline hover:text-text-secondary"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC BY 4.0
+            </a>) · Stocks:{" "}
+            {stocksSample ? (
+              "sample data"
+            ) : (
+              <>
+                <a
+                  href="https://twelvedata.com/"
+                  className="underline hover:text-text-secondary"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Twelve Data
+                </a>{" "}
+                (delayed)
+              </>
+            )}{" "}
+            · Not financial advice.
           </div>
         </footer>
       </body>

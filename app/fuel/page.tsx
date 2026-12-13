@@ -142,9 +142,7 @@ export default async function FuelPage() {
       <FuelCalculator gasoline={gasoline} diesel={diesel} />
 
       <p className="text-xs text-text-faint">
-        Source: {fuel.source} · data through {dataAsOf}. Signals compare the
-        latest price to its 4-week average and recent trend. They are
-        informational heuristics, not a guarantee of future prices.
+        Source: {fuel.source} · data through {dataAsOf}.
       </p>
     </div>
   );

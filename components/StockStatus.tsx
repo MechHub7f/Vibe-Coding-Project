@@ -16,8 +16,7 @@ export function StockStatus({ snapshot }: { snapshot: StocksSnapshot }) {
           : "Delayed daily closes for context only — not live market quotes."}
       </p>
       <p className="text-xs text-text-faint">
-        Source: {snapshot.source} · last close {shortDate(lastPoint)}. For
-        context only — not financial advice.
+        Source: {snapshot.source} · last close {shortDate(lastPoint)}.
       </p>
     </>
   );

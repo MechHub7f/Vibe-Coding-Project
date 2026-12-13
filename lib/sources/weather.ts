@@ -18,6 +18,9 @@ type OpenMeteoResponse = {
     temperature_2m_max?: number[];
     temperature_2m_min?: number[];
     precipitation_probability_max?: number[];
+    weather_code?: number[];
+    wind_speed_10m_max?: number[];
+    wind_direction_10m_dominant?: number[];
   };
 };
 
@@ -73,7 +76,7 @@ async function fetchForecast(place: Place): Promise<WeatherSnapshot> {
   url.searchParams.set("current", "temperature_2m,weather_code");
   url.searchParams.set(
     "daily",
-    "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max,wind_direction_10m_dominant",
   );
   url.searchParams.set("temperature_unit", "fahrenheit");
   url.searchParams.set("timezone", "America/New_York");
@@ -98,12 +101,16 @@ async function fetchForecast(place: Place): Promise<WeatherSnapshot> {
     maxF: Math.round(daily.temperature_2m_max?.[index] ?? 0),
     minF: Math.round(daily.temperature_2m_min?.[index] ?? 0),
     precipProb: Math.round(daily.precipitation_probability_max?.[index] ?? 0),
+    weatherCode: daily.weather_code?.[index],
+    windSpeed: Math.round(daily.wind_speed_10m_max?.[index] ?? 0),
+    windDir: daily.wind_direction_10m_dominant?.[index],
   }));
 
   return {
     location: place.name,
     currentTempF: Math.round(json.current?.temperature_2m ?? days[0]?.maxF ?? 0),
     currentCondition: codeLabel(json.current?.weather_code),
+    weatherCode: json.current?.weather_code,
     days,
     source: "Open-Meteo",
     retrievedAt: new Date().toISOString(),
