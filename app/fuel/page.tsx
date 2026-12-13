@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FuelCalculator } from "@/components/FuelCalculator";
+import { FuelHistory } from "@/components/FuelHistory";
 import { PriceChart } from "@/components/PriceChart";
 import { VerdictBadge } from "@/components/VerdictBadge";
 import { earliestDate, pct, shortDate, usd } from "@/lib/format";
@@ -137,6 +138,11 @@ export default async function FuelPage() {
       <div className="space-y-4">
         <FuelBlock series={fuel.gasoline} prediction={gasoline} color="var(--chart-accent)" />
         <FuelBlock series={fuel.diesel} prediction={diesel} color="var(--chart-accent-alt)" />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FuelHistory points={fuel.gasoline.points} label="Gasoline" color="var(--chart-accent)" />
+        <FuelHistory points={fuel.diesel.points} label="Diesel" color="var(--chart-accent-alt)" />
       </div>
 
       <FuelCalculator gasoline={gasoline} diesel={diesel} />
