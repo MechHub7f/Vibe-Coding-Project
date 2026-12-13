@@ -87,7 +87,7 @@ export default async function WeatherPage({
                 </p>
               </div>
             </div>
-            <div className="w-full sm:w-56 shrink-0 rounded-xl bg-surface-subtle px-4 py-3 text-sm leading-relaxed text-text-secondary">
+            <div className="max-w-xs text-sm leading-relaxed text-text-secondary">
               {dayCards[0]?.description}
             </div>
           </div>
