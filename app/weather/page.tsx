@@ -132,7 +132,7 @@ export default async function WeatherPage({
         {dayCards.map((day) => (
           <div
             key={day.date}
-            className="rounded-2xl border border-border bg-surface p-4 shadow-sm"
+            className="rounded-2xl border border-border bg-surface p-5 shadow-sm"
           >
             <div className="flex items-center gap-3">
               <div className="w-16 shrink-0">
@@ -143,7 +143,7 @@ export default async function WeatherPage({
                 <p className="text-sm font-semibold text-text-primary">
                   {day.maxF}°/{day.minF}°
                 </p>
-                <p className="mt-0.5 text-xs text-text-muted truncate">
+                <p className="mt-1 text-sm leading-relaxed text-text-muted">
                   {day.description}
                 </p>
               </div>
