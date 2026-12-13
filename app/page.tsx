@@ -2,16 +2,53 @@ import Link from "next/link";
 import { NewsCard } from "@/components/NewsCard";
 import { Sparkline } from "@/components/Sparkline";
 import { VerdictBadge } from "@/components/VerdictBadge";
-import { codeIcon } from "@/lib/weather-icons";
+import { codeIcon, codeLabel } from "@/lib/weather-icons";
+import { buildDayCards } from "@/lib/weather-forecast";
 import { earliestDate, pct, shortDate, usd } from "@/lib/format";
 import { predictFuel } from "@/lib/predict";
 import { getFuelSnapshot } from "@/lib/sources/eia";
 import { getStocksSnapshot, isSampleSource } from "@/lib/sources/stocks";
 import { getNewsSnapshot } from "@/lib/sources/news";
 import { getWeatherSnapshot } from "@/lib/sources/weather";
-import { getStatewideRange, buildBriefing } from "@/lib/sources/weather-range";
+import { getStatewideRange } from "@/lib/sources/weather-range";
 
 export const dynamic = "force-dynamic";
+
+function StockSquircle({
+  symbol,
+  price,
+  changePct,
+  href,
+}: {
+  symbol: string;
+  price: number;
+  changePct: number;
+  href: string;
+}) {
+  const up = changePct >= 0;
+  return (
+    <Link
+      href={href}
+      className="flex items-center justify-between rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm transition hover:border-border-hover"
+    >
+      <span className="text-sm font-semibold text-text-primary">{symbol}</span>
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-medium text-text-primary tabular-nums">
+          {usd(price)}
+        </span>
+        <span
+          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${
+            up
+              ? "border-up-subtle bg-up-subtle text-up"
+              : "border-down-subtle bg-down-subtle text-down"
+          }`}
+        >
+          {up ? "▲" : "▼"} {pct(changePct, 2)}
+        </span>
+      </div>
+    </Link>
+  );
+}
 
 export default async function HomePage() {
   const [fuel, weather, stocks, news] = await Promise.all([
@@ -23,7 +60,6 @@ export default async function HomePage() {
 
   const gasoline = predictFuel(fuel.gasoline);
   const diesel = predictFuel(fuel.diesel);
-  const topStock = stocks.quotes[0];
   const stocksSample = isSampleSource(stocks.source);
   const fuelAsOf = shortDate(
     earliestDate(
@@ -39,69 +75,97 @@ export default async function HomePage() {
   const topMover = [...quotes].sort(
     (a, b) => Math.abs(b.changePct) - Math.abs(a.changePct),
   )[0];
-
-  const briefing = buildBriefing(gasoline, diesel, weather, range, topStock);
-  const alertCount = weather.alerts?.length ?? 0;
+  const dayCards = buildDayCards(weather.days);
+  const today = dayCards[0];
+  const tomorrow = dayCards[1];
 
   const CARD =
     "rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-border-hover hover:shadow";
 
   return (
     <div className="space-y-4">
-      {/* NH Driver Briefing */}
-      <section
-        className="rounded-2xl border bg-surface-subtle p-5"
-        style={{ borderColor: "var(--border)" }}
-      >
-        <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
-          NH Driver Briefing
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-text-primary">
-          {briefing.intro + " " + briefing.fuelLine + " " + briefing.weatherLine}{" "}
-          {briefing.marketLine}
-        </p>
-      </section>
+      {/* Weather hero — replaces NH Driver Briefing */}
+      <Link href="/weather" className="block">
+        <section
+          className="rounded-2xl border bg-surface p-5 shadow-sm"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <span className="text-[3.5rem] leading-none">{codeIcon(weather.weatherCode)}</span>
+              <div>
+                <p className="text-5xl font-semibold tracking-tight text-text-primary">
+                  {weather.currentTempF}°
+                </p>
+                <p className="mt-0.5 text-sm text-text-secondary">
+                  {codeLabel(weather.weatherCode)} · Feels like {weather.currentTempF}°
+                </p>
+              </div>
+            </div>
 
-      {/* 3-column grid */}
-      <div className="grid gap-4 lg:grid-cols-3">
+            <div className="hidden sm:block h-10 w-px bg-border" style={{ backgroundColor: "var(--border)" }} />
+
+            <div className="flex flex-col gap-1 text-xs text-text-muted">
+              <p className="font-medium text-text-secondary">
+                Today: {today?.icon} {today?.maxF}°/{today?.minF}° — {today?.description}
+              </p>
+              {tomorrow && (
+                <p className="text-text-faint">
+                  Tomorrow: {tomorrow.icon} {tomorrow.maxF}°/{tomorrow.minF}° — {tomorrow.description}
+                </p>
+              )}
+            </div>
+
+            <div className="hidden md:block h-10 w-px bg-border" style={{ backgroundColor: "var(--border)" }} />
+
+            <div className="text-xs text-text-faint text-right">
+              <p className="text-text-secondary">
+                NH: {range.min}°–{range.max}°
+              </p>
+              <p className="mt-0.5">{range.minTown} to {range.maxTown}</p>
+              <p className="mt-0.5">{weather.location}</p>
+            </div>
+          </div>
+        </section>
+      </Link>
+
+      {/* 2-column grid: News + Markets */}
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* Column 1 — Breaking News */}
-        <div className="lg:col-span-1">
+        <div>
           <NewsCard articles={news.articles} />
         </div>
 
-        {/* Column 2 — Markets */}
+        {/* Column 2 — Markets as squircles + Fuel */}
         <div className="space-y-4">
-          <Link href="/stocks" className={CARD}>
+          <section className={CARD}>
             <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
               Markets · {stocksSample ? "Sample" : "Delayed"}
             </h2>
             <div className="mt-3 space-y-2.5">
               {spy && (
-                <div className="flex items-baseline justify-between py-1">
-                  <span className="text-sm font-medium text-text-primary">SPY</span>
-                  <span className="text-sm font-medium text-text-primary">{usd(spy.price)}</span>
-                  <span className={`text-xs ${spy.changePct >= 0 ? "text-up" : "text-down"}`}>
-                    {pct(spy.changePct, 2)}
-                  </span>
-                </div>
+                <StockSquircle
+                  symbol="SPY"
+                  price={spy.price}
+                  changePct={spy.changePct}
+                  href="/stocks"
+                />
               )}
               {xle && (
-                <div className="flex items-baseline justify-between py-1">
-                  <span className="text-sm font-medium text-text-primary">XLE</span>
-                  <span className="text-sm font-medium text-text-primary">{usd(xle.price)}</span>
-                  <span className={`text-xs ${xle.changePct >= 0 ? "text-up" : "text-down"}`}>
-                    {pct(xle.changePct, 2)}
-                  </span>
-                </div>
+                <StockSquircle
+                  symbol="XLE"
+                  price={xle.price}
+                  changePct={xle.changePct}
+                  href="/stocks"
+                />
               )}
               {topMover && (
-                <div className="flex items-baseline justify-between py-1">
-                  <span className="text-sm text-text-secondary">{topMover.symbol}</span>
-                  <span className="text-sm font-medium text-text-primary">{usd(topMover.price)}</span>
-                  <span className={`text-xs ${topMover.changePct >= 0 ? "text-up" : "text-down"}`}>
-                    {pct(topMover.changePct, 2)}
-                  </span>
-                </div>
+                <StockSquircle
+                  symbol={topMover.symbol}
+                  price={topMover.price}
+                  changePct={topMover.changePct}
+                  href="/stocks"
+                />
               )}
             </div>
             <p className="mt-3 text-xs text-text-faint">
@@ -109,9 +173,9 @@ export default async function HomePage() {
                 See all {stocks.quotes.length} stocks
               </Link>
             </p>
-          </Link>
+          </section>
 
-          {/* Fuel mini column */}
+          {/* Fuel squircles */}
           <div className="grid gap-4 sm:grid-cols-2">
             <Link href="/fuel" className={CARD}>
               <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
@@ -121,7 +185,12 @@ export default async function HomePage() {
                 <p className="text-2xl font-semibold text-text-primary">
                   {usd(gasoline.current, 3)}
                 </p>
-                <Sparkline data={fuel.gasoline.points} width={64} height={24} color="var(--chart-accent)" />
+                <Sparkline
+                  data={fuel.gasoline.points}
+                  width={64}
+                  height={24}
+                  color="var(--chart-accent)"
+                />
               </div>
               <div className="mt-1.5">
                 <VerdictBadge verdict={gasoline.verdict} label={gasoline.headline} />
@@ -135,7 +204,12 @@ export default async function HomePage() {
                 <p className="text-2xl font-semibold text-text-primary">
                   {usd(diesel.current, 3)}
                 </p>
-                <Sparkline data={fuel.diesel.points} width={64} height={24} color="var(--chart-accent-alt)" />
+                <Sparkline
+                  data={fuel.diesel.points}
+                  width={64}
+                  height={24}
+                  color="var(--chart-accent-alt)"
+                />
               </div>
               <div className="mt-1.5">
                 <VerdictBadge verdict={diesel.verdict} label={diesel.headline} />
@@ -143,49 +217,7 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
-
-        {/* Column 3 — Weather now */}
-        <div className="space-y-4">
-          <Link href="/weather" className={CARD}>
-            <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
-              Weather · {weather.location}
-            </h2>
-            <div className="mt-2 flex items-center gap-3">
-              <span className="text-3xl">{codeIcon(weather.weatherCode)}</span>
-              <p className="text-4xl font-semibold text-text-primary">
-                {weather.currentTempF}°
-              </p>
-            </div>
-            <p className="mt-1 text-sm text-text-secondary">
-              {weather.currentCondition} · {weather.days.length}-day outlook
-            </p>
-            <p className="mt-1 text-xs text-text-faint">
-              Statewide: {range.min}°–{range.max}° · {range.minTown} to {range.maxTown}
-            </p>
-          </Link>
-
-          {alertCount > 0 && (
-            <Link
-              href="/weather"
-              className="rounded-2xl border bg-amber-subtle p-4 shadow-sm"
-              style={{ borderColor: "var(--amber-bg)" }}
-            >
-              <p className="text-xs font-medium text-amber-text uppercase tracking-wide">
-                ⚠ {alertCount} Weather Alert{alertCount > 1 ? "s" : ""}
-              </p>
-              <p className="mt-1 text-sm text-amber-text">
-                {weather.alerts![0].headline}
-              </p>
-            </Link>
-          )}
-
-          {alertCount === 0 && (
-            <div className="rounded-2xl border border-border bg-surface-subtle p-4 text-center text-xs text-text-faint">
-              No active weather alerts in New Hampshire.
-            </div>
-          )}
-        </div>
-      </div>
+      </div>{/* end 2-col grid */}
 
       <p className="text-xs text-text-faint">
         New England (PADD 1A) weekly averages through {fuelAsOf}.
