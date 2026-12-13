@@ -22,6 +22,14 @@ type OpenMeteoResponse = {
     wind_speed_10m_max?: number[];
     wind_direction_10m_dominant?: number[];
   };
+  alerts?: Array<{
+    event: string;
+    headline: string;
+    severity: "warning" | "watch" | "advisory";
+    start: string;
+    end: string;
+    description: string;
+  }>;
 };
 
 const WEATHER_CODES: Record<number, string> = {
@@ -81,6 +89,7 @@ async function fetchForecast(place: Place): Promise<WeatherSnapshot> {
   url.searchParams.set("temperature_unit", "fahrenheit");
   url.searchParams.set("timezone", "America/New_York");
   url.searchParams.set("forecast_days", "7");
+  url.searchParams.set("alerts", "true");
 
   const res = await fetch(url, {
     cache: "no-store",
@@ -112,6 +121,16 @@ async function fetchForecast(place: Place): Promise<WeatherSnapshot> {
     currentCondition: codeLabel(json.current?.weather_code),
     weatherCode: json.current?.weather_code,
     days,
+    alerts: json.alerts?.map((a) => ({
+      event: a.event,
+      headline: a.headline,
+      severity: ["warning", "watch", "advisory"].includes(a.severity)
+        ? (a.severity as "warning" | "watch" | "advisory")
+        : "advisory",
+      start: a.start,
+      end: a.end,
+      description: a.description,
+    })),
     source: "Open-Meteo",
     retrievedAt: new Date().toISOString(),
   };

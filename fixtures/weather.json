@@ -1,6 +1,6 @@
 {
   "location": "Concord, NH",
-  "currentTempF": 34,
+  "currentTempF": 33,
   "currentCondition": "Clear",
   "weatherCode": 0,
   "days": [
@@ -69,5 +69,6 @@
     }
   ],
   "source": "Open-Meteo",
-  "retrievedAt": "2026-12-12T23:54:56.636Z"
+  "retrievedAt": "2026-12-13T00:04:50.692Z",
+  "alerts": []
 }
