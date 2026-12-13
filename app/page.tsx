@@ -222,7 +222,10 @@ export default async function HomePage() {
 
         {/* Column 3 — Weather now */}
         <div className="space-y-4">
-          <Link href="/weather" className={CARD}>
+          <Link
+            href="/weather"
+            className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-border-hover hover:shadow"
+          >
             <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
               Weather · {weather.location}
             </h2>
@@ -238,30 +241,30 @@ export default async function HomePage() {
             <p className="mt-1 text-xs text-text-faint">
               Statewide: {range.min}°–{range.max}° · {range.minTown} to {range.maxTown}
             </p>
+
+            {alertCount > 0 && (
+              <div
+                className="mt-3 rounded-xl border bg-amber-subtle px-3 py-2"
+                style={{ borderColor: "var(--amber-bg)" }}
+              >
+                <p className="text-xs font-medium text-amber-text uppercase tracking-wide">
+                  ⚠ {alertCount} Alert{alertCount > 1 ? "s" : ""}
+                </p>
+                <p className="mt-0.5 text-xs text-amber-text">
+                  {weather.alerts![0].headline}
+                </p>
+              </div>
+            )}
+
+            {alertCount === 0 && (
+              <div className="mt-3 rounded-xl border border-border bg-surface-subtle px-3 py-2 text-center text-xs text-text-faint">
+                No active weather alerts.
+              </div>
+            )}
           </Link>
+        </div>{/* end col 3 */}
 
-          {alertCount > 0 && (
-            <Link
-              href="/weather"
-              className="rounded-2xl border p-4 shadow-sm bg-amber-subtle"
-              style={{ borderColor: "var(--amber-bg)" }}
-            >
-              <p className="text-xs font-medium text-amber-text uppercase tracking-wide">
-                ⚠ {alertCount} Weather Alert{alertCount > 1 ? "s" : ""}
-              </p>
-              <p className="mt-1 text-sm text-amber-text">
-                {weather.alerts![0].headline}
-              </p>
-            </Link>
-          )}
-
-          {alertCount === 0 && (
-            <div className="rounded-2xl border border-border bg-surface-subtle p-4 text-center text-xs text-text-faint">
-              No active weather alerts in New Hampshire.
-            </div>
-          )}
-        </div>
-      </div>
+      </div>{/* end 3-col grid */}
 
       <p className="text-xs text-text-faint">
         New England (PADD 1A) weekly averages through {fuelAsOf}.
