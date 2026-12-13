@@ -75,8 +75,6 @@ export default async function HomePage() {
   const topMover = [...quotes].sort(
     (a, b) => Math.abs(b.changePct) - Math.abs(a.changePct),
   )[0];
-  const alertCount = weather.alerts?.length ?? 0;
-
   const dayCards = buildDayCards(weather.days);
   const today = dayCards[0];
   const tomorrow = dayCards[1];
@@ -131,10 +129,10 @@ export default async function HomePage() {
         </section>
       </Link>
 
-      {/* 3-column grid */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      {/* 2-column grid: News + Markets */}
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* Column 1 — Breaking News */}
-        <div className="lg:col-span-1">
+        <div>
           <NewsCard articles={news.articles} />
         </div>
 
@@ -219,52 +217,7 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
-
-        {/* Column 3 — Weather now */}
-        <div className="space-y-4">
-          <Link
-            href="/weather"
-            className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-border-hover hover:shadow"
-          >
-            <h2 className="text-xs font-medium tracking-wide text-text-muted uppercase">
-              Weather · {weather.location}
-            </h2>
-            <div className="mt-2 flex items-center gap-3">
-              <span className="text-3xl">{codeIcon(weather.weatherCode)}</span>
-              <p className="text-4xl font-semibold text-text-primary">
-                {weather.currentTempF}°
-              </p>
-            </div>
-            <p className="mt-1 text-sm text-text-secondary">
-              {weather.currentCondition} · {weather.days.length}-day outlook
-            </p>
-            <p className="mt-1 text-xs text-text-faint">
-              Statewide: {range.min}°–{range.max}° · {range.minTown} to {range.maxTown}
-            </p>
-
-            {alertCount > 0 && (
-              <div
-                className="mt-3 rounded-xl border bg-amber-subtle px-3 py-2"
-                style={{ borderColor: "var(--amber-bg)" }}
-              >
-                <p className="text-xs font-medium text-amber-text uppercase tracking-wide">
-                  ⚠ {alertCount} Alert{alertCount > 1 ? "s" : ""}
-                </p>
-                <p className="mt-0.5 text-xs text-amber-text">
-                  {weather.alerts![0].headline}
-                </p>
-              </div>
-            )}
-
-            {alertCount === 0 && (
-              <div className="mt-3 rounded-xl border border-border bg-surface-subtle px-3 py-2 text-center text-xs text-text-faint">
-                No active weather alerts.
-              </div>
-            )}
-          </Link>
-        </div>{/* end col 3 */}
-
-      </div>{/* end 3-col grid */}
+      </div>{/* end 2-col grid */}
 
       <p className="text-xs text-text-faint">
         New England (PADD 1A) weekly averages through {fuelAsOf}.
