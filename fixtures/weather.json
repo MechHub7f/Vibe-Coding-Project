@@ -1,74 +1,74 @@
 {
   "location": "Concord, NH",
-  "currentTempF": 33,
+  "currentTempF": 39,
   "currentCondition": "Clear",
   "weatherCode": 0,
   "days": [
     {
-      "date": "2026-12-12",
-      "maxF": 45,
-      "minF": 28,
-      "precipProb": 1,
-      "weatherCode": 1,
-      "windSpeed": 17,
-      "windDir": 281
-    },
-    {
       "date": "2026-12-13",
       "maxF": 48,
-      "minF": 28,
-      "precipProb": 3,
+      "minF": 20,
+      "precipProb": 7,
       "weatherCode": 3,
-      "windSpeed": 15,
-      "windDir": 154
+      "windSpeed": 16,
+      "windDir": 150
     },
     {
       "date": "2026-12-14",
-      "maxF": 58,
-      "minF": 40,
+      "maxF": 55,
+      "minF": 35,
       "precipProb": 100,
       "weatherCode": 63,
-      "windSpeed": 22,
-      "windDir": 145
+      "windSpeed": 19,
+      "windDir": 144
     },
     {
       "date": "2026-12-15",
-      "maxF": 63,
-      "minF": 52,
-      "precipProb": 100,
+      "maxF": 62,
+      "minF": 55,
+      "precipProb": 95,
       "weatherCode": 63,
       "windSpeed": 25,
-      "windDir": 205
+      "windDir": 168
     },
     {
       "date": "2026-12-16",
-      "maxF": 52,
+      "maxF": 58,
       "minF": 32,
-      "precipProb": 61,
-      "weatherCode": 55,
-      "windSpeed": 23,
-      "windDir": 312
-    },
-    {
-      "date": "2026-12-17",
-      "maxF": 40,
-      "minF": 30,
-      "precipProb": 9,
-      "weatherCode": 3,
-      "windSpeed": 21,
+      "precipProb": 85,
+      "weatherCode": 61,
+      "windSpeed": 29,
       "windDir": 301
     },
     {
+      "date": "2026-12-17",
+      "maxF": 41,
+      "minF": 30,
+      "precipProb": 19,
+      "weatherCode": 3,
+      "windSpeed": 25,
+      "windDir": 302
+    },
+    {
       "date": "2026-12-18",
-      "maxF": 40,
+      "maxF": 38,
       "minF": 26,
-      "precipProb": 22,
-      "weatherCode": 73,
-      "windSpeed": 14,
-      "windDir": 321
+      "precipProb": 20,
+      "weatherCode": 75,
+      "windSpeed": 8,
+      "windDir": 315
+    },
+    {
+      "date": "2026-12-19",
+      "maxF": 40,
+      "minF": 24,
+      "precipProb": 14,
+      "weatherCode": 3,
+      "windSpeed": 2,
+      "windDir": 7
     }
   ],
+  "alerts": [],
   "source": "Open-Meteo",
-  "retrievedAt": "2026-12-13T00:04:50.692Z",
-  "alerts": []
+  "retrievedAt": "2026-12-13T22:12:08.368Z"
 }

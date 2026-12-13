@@ -75,15 +75,20 @@ export default async function WeatherPage({
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Current conditions */}
         <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm lg:col-span-2">
-          <div className="flex items-center gap-4">
-            <span className="text-[4rem] leading-none">{icon}</span>
-            <div>
-              <p className="text-6xl font-semibold tracking-tight text-text-primary">
-                {weather.currentTempF}°
-              </p>
-              <p className="mt-1 text-sm text-text-secondary">
-                {codeLabel(weather.weatherCode)}
-              </p>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <span className="text-[4rem] leading-none">{icon}</span>
+              <div>
+                <p className="text-6xl font-semibold tracking-tight text-text-primary">
+                  {weather.currentTempF}°
+                </p>
+                <p className="mt-1 text-sm text-text-secondary">
+                  {codeLabel(weather.weatherCode)}
+                </p>
+              </div>
+            </div>
+            <div className="w-full sm:w-56 shrink-0 rounded-xl bg-surface-subtle px-4 py-3 text-sm leading-relaxed text-text-secondary">
+              {dayCards[0]?.description}
             </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-xs text-text-faint">
