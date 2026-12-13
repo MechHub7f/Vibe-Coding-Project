@@ -1,6 +1,6 @@
-import type { WeatherDay, WeatherSnapshot } from "@/lib/types";
-import { codeIcon, codeLabel } from "@/lib/weather-icons";
-import { shortDate, weekday } from "@/lib/format";
+import type { WeatherDay } from "@/lib/types";
+import { codeIcon } from "@/lib/weather-icons";
+import { weekday } from "@/lib/format";
 
 const WIND_DIRECTIONS = [
   { min: 337.5, label: "N" },
@@ -21,26 +21,49 @@ function windDirLabel(degrees: number | undefined): string {
 
 function windDesc(speed: number | undefined): string {
   if (speed === undefined || speed === 0) return "calm";
-  if (speed <= 5) return "light";
-  if (speed <= 12) return "breezy";
-  if (speed <= 20) return "gusty";
-  return "strong";
+  if (speed <= 5) return "Light";
+  if (speed <= 12) return "A light breeze";
+  if (speed <= 20) return "Gusty";
+  return "Strong";
 }
 
-function precipDesc(prob: number): string {
-  if (prob === 0) return "";
-  if (prob <= 20) return "slight chance";
-  if (prob <= 50) return "chance";
-  if (prob <= 80) return "likely";
-  return "";
-}
+const SKY_LABELS: Record<number, string> = {
+  0: "Sunny and clear",
+  1: "Mostly clear",
+  2: "Partly cloudy",
+  3: "Overcast",
+  45: "Foggy",
+  48: "Freezing fog",
+  51: "Drizzle",
+  53: "Drizzle",
+  55: "Heavy drizzle",
+  56: "Freezing drizzle",
+  57: "Freezing drizzle",
+  61: "Rain",
+  63: "Rain",
+  65: "Heavy rain",
+  66: "Freezing rain",
+  67: "Freezing rain",
+  71: "Snow",
+  73: "Snow",
+  75: "Heavy snow",
+  77: "Snow grains",
+  80: "Rain showers",
+  81: "Rain showers",
+  82: "Heavy rain",
+  85: "Snow showers",
+  86: "Heavy snow",
+  95: "Thunderstorms",
+  96: "Thunderstorms",
+  99: "Thunderstorms",
+};
 
-const PRECIP_LABELS: Record<number, string> = {
-  0: "Clear",
-  1: "mostly clear",
-  2: "partly cloudy",
-  3: "overcast",
-  45: "foggy",
+const PRECIP_NOUNS: Record<number, string> = {
+  0: "",
+  1: "",
+  2: "",
+  3: "",
+  45: "",
   48: "freezing fog",
   51: "drizzle",
   53: "drizzle",
@@ -58,7 +81,7 @@ const PRECIP_LABELS: Record<number, string> = {
   77: "snow grains",
   80: "rain showers",
   81: "rain showers",
-  82: "heavy rain",
+  82: "heavy showers",
   85: "snow showers",
   86: "heavy snow",
   95: "thunderstorms",
@@ -66,15 +89,57 @@ const PRECIP_LABELS: Record<number, string> = {
   99: "thunderstorms",
 };
 
-function conditionDesc(code: number | undefined, precipProb: number): string {
-  if (code === undefined) return "";
-  const label = PRECIP_LABELS[code];
-  if (!label) return "";
-  // For non-precipitation codes like clear/cloudy, use them directly.
-  if (code <= 3 || code === 45 || code === 48) return label;
-  // For precipitation, add intensity qualifier from precip probability.
-  const qualifier = precipDesc(precipProb);
-  return qualifier ? `${qualifier} of ${label}` : label;
+function buildDescription(code: number | undefined, precipProb: number, maxF: number, minF: number, windSpeed?: number, windDir?: number): string {
+  const sky = code !== undefined ? SKY_LABELS[code] : "Mixed conditions";
+  const noun = code !== undefined ? PRECIP_NOUNS[code] : "";
+
+  const parts: string[] = [];
+
+  // Sky / condition opening sentence
+  if (code === 0) {
+    parts.push(`Sunny and clear today with a high of ${maxF}° and a low of ${minF}°.`);
+  } else if (code !== undefined && code <= 3) {
+    parts.push(`${sky} skies today with a high of ${maxF}° and a low of ${minF}°.`);
+  } else if (code !== undefined && code >= 95) {
+    parts.push(`Thunderstorms are expected today with a high of ${maxF}° and a low of ${minF}°.`);
+  } else if (noun) {
+    if (precipProb >= 70) {
+      parts.push(`${noun.charAt(0).toUpperCase() + noun.slice(1)} is likely today with a high of ${maxF}° and a low of ${minF}°.`);
+    } else if (precipProb >= 30) {
+      parts.push(`There is a chance of ${noun} today with a high of ${maxF}° and a low of ${minF}°.`);
+    } else if (precipProb > 0) {
+      parts.push(`A slight chance of ${noun} today with a high of ${maxF}° and a low of ${minF}°.`);
+    } else {
+      parts.push(`${sky} today with a high of ${maxF}° and a low of ${minF}°.`);
+    }
+  } else {
+    parts.push(`${sky} today with a high of ${maxF}° and a low of ${minF}°.`);
+  }
+
+  // Wind sentence
+  if (windSpeed !== undefined && windSpeed > 0) {
+    const dir = windDirLabel(windDir);
+    if (windSpeed <= 5) {
+      parts.push(`${windDesc(windSpeed)} winds from the ${dir}.`);
+    } else {
+      parts.push(`Winds will be ${windDesc(windSpeed).toLowerCase()} from the ${dir} at ${windSpeed} mph.`);
+    }
+  }
+
+  // Precipitation sentence
+  if (precipProb > 0 && code !== undefined && code >= 51) {
+    parts.push(`The chance of precipitation is ${precipProb}%.`);
+  } else if (precipProb === 0 && code !== undefined && code >= 51) {
+    // already covered by the chance phrasing above
+  } else if (precipProb === 0) {
+    parts.push(`No precipitation is expected.`);
+  } else if (precipProb < 30) {
+    parts.push(`A slight chance of precipitation at ${precipProb}%.`);
+  } else if (precipProb < 70) {
+    parts.push(`The chance of precipitation is ${precipProb}%.`);
+  }
+
+  return parts.join(" ");
 }
 
 export type DayCard = {
@@ -92,16 +157,7 @@ export type DayCard = {
 export function buildDayCards(days: WeatherDay[]): DayCard[] {
   return days.map((day, idx) => {
     const code = day.weatherCode;
-    const cond = conditionDesc(code, day.precipProb);
-    const wind = day.windSpeed !== undefined
-      ? `${windDesc(day.windSpeed)} ${windDirLabel(day.windDir)}`
-      : "";
-
-    const parts = [];
-    if (cond) parts.push(cond);
-    if (wind) parts.push(wind);
-    if (day.precipProb > 0) parts.push(`${day.precipProb}% precip`);
-    if (day.precipProb === 0) parts.push("no precipitation expected");
+    const description = buildDescription(code, day.precipProb, day.maxF, day.minF, day.windSpeed, day.windDir);
 
     return {
       date: day.date,
@@ -111,8 +167,10 @@ export function buildDayCards(days: WeatherDay[]): DayCard[] {
       maxF: day.maxF,
       minF: day.minF,
       precipProb: day.precipProb,
-      description: parts.join(" · "),
-      windDescription: wind,
+      description,
+      windDescription: day.windSpeed !== undefined && day.windSpeed > 0
+        ? `${windDesc(day.windSpeed)} ${windDirLabel(day.windDir)} at ${day.windSpeed} mph`
+        : "",
     };
   });
 }
