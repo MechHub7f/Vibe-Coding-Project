@@ -1,0 +1,89 @@
+{
+  "articles": [
+    {
+      "title": "New Hampshire Senate passes education funding overhaul",
+      "source": "NHPR",
+      "url": "#",
+      "publishedAt": "2026-12-13T10:00:00Z",
+      "category": "nh"
+    },
+    {
+      "title": "Winter storm watch issued for northern NH counties",
+      "source": "NHPR",
+      "url": "#",
+      "publishedAt": "2026-12-13T08:30:00Z",
+      "category": "nh"
+    },
+    {
+      "title": "Portsmouth housing project moves to final approval stage",
+      "source": "NHPR",
+      "url": "#",
+      "publishedAt": "2026-12-13T07:00:00Z",
+      "category": "nh"
+    },
+    {
+      "title": "Merrimack Valley school district adopts new STEM curriculum",
+      "source": "NHPR",
+      "url": "#",
+      "publishedAt": "2026-12-12T14:00:00Z",
+      "category": "nh"
+    },
+    {
+      "title": "Congressional leaders reach deal on budget framework",
+      "source": "NPR",
+      "url": "#",
+      "publishedAt": "2026-12-13T09:00:00Z",
+      "category": "us"
+    },
+    {
+      "title": "Federal Reserve signals cautious approach to rate cuts",
+      "source": "NPR",
+      "url": "#",
+      "publishedAt": "2026-12-13T08:00:00Z",
+      "category": "us"
+    },
+    {
+      "title": "Supreme Court to hear landmark digital privacy case",
+      "source": "NPR",
+      "url": "#",
+      "publishedAt": "2026-12-12T16:00:00Z",
+      "category": "us"
+    },
+    {
+      "title": "NE wind farms set new output record amid cold snap",
+      "source": "NPR",
+      "url": "#",
+      "publishedAt": "2026-12-12T10:00:00Z",
+      "category": "us"
+    },
+    {
+      "title": "Global climate summit concludes with emissions pledge",
+      "source": "BBC",
+      "url": "#",
+      "publishedAt": "2026-12-13T11:00:00Z",
+      "category": "global"
+    },
+    {
+      "title": "European markets rise on tech sector gains",
+      "source": "BBC",
+      "url": "#",
+      "publishedAt": "2026-12-13T10:30:00Z",
+      "category": "global"
+    },
+    {
+      "title": "UN peacekeeping mission extended in contested region",
+      "source": "BBC",
+      "url": "#",
+      "publishedAt": "2026-12-13T09:00:00Z",
+      "category": "global"
+    },
+    {
+      "title": "Arctic research station reports unprecedented temperature readings",
+      "source": "BBC",
+      "url": "#",
+      "publishedAt": "2026-12-12T15:00:00Z",
+      "category": "global"
+    }
+  ],
+  "retrievedAt": "2026-12-13T12:00:00.000Z"
+}

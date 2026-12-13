@@ -66,7 +66,34 @@ export type WeatherSnapshot = {
   /** Raw WMO weather code (0–99) for emoji icon rendering. Undefined in older fixtures. */
   weatherCode?: number;
   days: WeatherDay[];
+  /** Weather alerts for the area (Open-Meteo keyless alerts). */
+  alerts?: WeatherAlert[];
   source: string;
+  retrievedAt: string;
+};
+
+export type WeatherAlert = {
+  event: string;
+  headline: string;
+  severity: "warning" | "watch" | "advisory";
+  start: string;
+  end: string;
+  description: string;
+};
+
+export type NewsArticle = {
+  title: string;
+  source: string;
+  /** Link to full article. */
+  url: string;
+  /** When the article was published, ISO string. */
+  publishedAt: string;
+  /** Category: "nh", "us", or "global". */
+  category: string;
+};
+
+export type NewsSnapshot = {
+  articles: NewsArticle[];
   retrievedAt: string;
 };
 

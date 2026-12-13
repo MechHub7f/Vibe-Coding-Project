@@ -1,7 +1,7 @@
 {
   "manchester": {
     "location": "Manchester, NH",
-    "currentTempF": 36,
+    "currentTempF": 35,
     "currentCondition": "Clear",
     "weatherCode": 0,
     "days": [
@@ -21,7 +21,7 @@
         "precipProb": 3,
         "weatherCode": 3,
         "windSpeed": 16,
-        "windDir": 159
+        "windDir": 160
       },
       {
         "date": "2026-12-14",
@@ -70,7 +70,8 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:56.748Z"
+    "retrievedAt": "2026-12-13T00:04:50.803Z",
+    "alerts": []
   },
   "nashua": {
     "location": "Nashua, NH",
@@ -143,7 +144,8 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:56.857Z"
+    "retrievedAt": "2026-12-13T00:04:51.414Z",
+    "alerts": []
   },
   "portsmouth": {
     "location": "Portsmouth, NH",
@@ -167,7 +169,7 @@
         "precipProb": 3,
         "weatherCode": 3,
         "windSpeed": 12,
-        "windDir": 193
+        "windDir": 192
       },
       {
         "date": "2026-12-14",
@@ -216,11 +218,12 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:56.968Z"
+    "retrievedAt": "2026-12-13T00:04:52.025Z",
+    "alerts": []
   },
   "dover": {
     "location": "Dover, NH",
-    "currentTempF": 35,
+    "currentTempF": 34,
     "currentCondition": "Clear",
     "weatherCode": 0,
     "days": [
@@ -240,7 +243,7 @@
         "precipProb": 3,
         "weatherCode": 3,
         "windSpeed": 12,
-        "windDir": 179
+        "windDir": 178
       },
       {
         "date": "2026-12-14",
@@ -289,11 +292,12 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:57.080Z"
+    "retrievedAt": "2026-12-13T00:04:52.635Z",
+    "alerts": []
   },
   "durham": {
     "location": "Durham, NH",
-    "currentTempF": 35,
+    "currentTempF": 34,
     "currentCondition": "Clear",
     "weatherCode": 0,
     "days": [
@@ -362,7 +366,8 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:57.191Z"
+    "retrievedAt": "2026-12-13T00:04:53.244Z",
+    "alerts": []
   },
   "keene": {
     "location": "Keene, NH",
@@ -435,7 +440,8 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:57.303Z"
+    "retrievedAt": "2026-12-13T00:04:53.859Z",
+    "alerts": []
   },
   "lebanon": {
     "location": "Lebanon, NH",
@@ -456,7 +462,7 @@
         "date": "2026-12-13",
         "maxF": 48,
         "minF": 30,
-        "precipProb": 6,
+        "precipProb": 5,
         "weatherCode": 3,
         "windSpeed": 14,
         "windDir": 154
@@ -508,7 +514,8 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:57.414Z"
+    "retrievedAt": "2026-12-13T00:04:54.470Z",
+    "alerts": []
   },
   "hanover": {
     "location": "Hanover, NH",
@@ -532,7 +539,7 @@
         "precipProb": 6,
         "weatherCode": 3,
         "windSpeed": 14,
-        "windDir": 187
+        "windDir": 188
       },
       {
         "date": "2026-12-14",
@@ -581,7 +588,8 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:57.523Z"
+    "retrievedAt": "2026-12-13T00:04:55.082Z",
+    "alerts": []
   },
   "laconia": {
     "location": "Laconia, NH",
@@ -654,7 +662,8 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:57.682Z"
+    "retrievedAt": "2026-12-13T00:04:55.694Z",
+    "alerts": []
   },
   "plymouth": {
     "location": "Plymouth, NH",
@@ -727,7 +736,8 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:57.794Z"
+    "retrievedAt": "2026-12-13T00:04:56.307Z",
+    "alerts": []
   },
   "berlin": {
     "location": "Berlin, NH",
@@ -748,7 +758,7 @@
         "date": "2026-12-13",
         "maxF": 41,
         "minF": 25,
-        "precipProb": 29,
+        "precipProb": 28,
         "weatherCode": 3,
         "windSpeed": 19,
         "windDir": 144
@@ -800,6 +810,7 @@
       }
     ],
     "source": "Open-Meteo",
-    "retrievedAt": "2026-12-12T23:54:57.907Z"
+    "retrievedAt": "2026-12-13T00:04:56.919Z",
+    "alerts": []
   }
 }
