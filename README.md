@@ -4,7 +4,7 @@ A New Hampshire dashboard for fuel prices, weather, markets, and news. Designed
 for a university final exam in Computing Fundamentals.
 
 Everything runs from committed fixtures — no API keys, no internet, no setup.
-Open http://localhost:3000 and it works.
+Open https://tales-encourage-verse-sci.trycloudflare.com/ (if on hotspot) or  http://localhost:3000 after starting, and it works.
 
 ## What it shows
 
