@@ -149,9 +149,7 @@ export default async function FuelPage() {
 
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-text-faint">
         <p>
-          Source: {fuel.source}
-          {fuel.isSample && " (committed fixture — not a live feed)"} · data
-          through {dataAsOf}.
+          Source: {fuel.source} · data through {dataAsOf}.
         </p>
         <a
           href="/api/fuel/export"
