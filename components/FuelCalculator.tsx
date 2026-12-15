@@ -132,8 +132,10 @@ export function FuelCalculator({
             </div>
           </div>
 
-          <div>
-            <p className="text-xs font-medium text-text-muted">Tank size</p>
+          <label className="block">
+            <span className="text-xs font-medium text-text-muted">
+              Tank size (gallons)
+            </span>
             <select
               value={tank}
               onChange={(event) => setTank(Number(event.target.value))}
@@ -146,7 +148,7 @@ export function FuelCalculator({
                 </option>
               ))}
             </select>
-          </div>
+          </label>
 
           <div>
             <p className="text-xs font-medium text-text-muted">Fuel in the tank</p>

@@ -221,6 +221,7 @@ export default async function HomePage() {
 
       <p className="text-xs text-text-faint">
         New England (PADD 1A) weekly averages through {fuelAsOf}.
+        {fuel.isSample && " Committed fixture data, not a live feed."}
       </p>
     </div>
   );
