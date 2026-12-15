@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { THEMES, COOKIE_NAME, COOKIE_MAX_AGE, type ThemeId } from "@/lib/theme";
 
 function resolveTheme(raw: string): ThemeId {
@@ -18,6 +18,32 @@ function setCookie(name: string, value: string, maxAge: number) {
 export function ThemePicker({ current }: { current: string }) {
   const [active, setActive] = useState<ThemeId>(resolveTheme(current));
   const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onPointerDown(event: PointerEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   function choose(id: ThemeId) {
     setActive(id);
@@ -28,17 +54,19 @@ export function ThemePicker({ current }: { current: string }) {
     } else {
       document.documentElement.dataset.theme = id;
     }
+    triggerRef.current?.focus();
   }
 
   const activeTheme = THEMES.find((t) => t.id === active) ?? THEMES[0];
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(!open)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
         aria-label="Change colour theme"
+        aria-expanded={open}
         className="flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-subtle px-2.5 py-1.5 text-xs text-text-muted transition hover:border-border-hover hover:text-text-secondary"
       >
         <span
@@ -48,12 +76,16 @@ export function ThemePicker({ current }: { current: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-1 w-36 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
+        <div
+          role="group"
+          aria-label="Colour theme"
+          className="absolute right-0 z-30 mt-1 w-36 rounded-xl border border-border bg-surface p-1.5 shadow-lg"
+        >
           {THEMES.map((theme) => (
             <button
               key={theme.id}
               type="button"
-              onMouseDown={(event) => event.preventDefault()}
+              aria-pressed={active === theme.id}
               onClick={() => choose(theme.id)}
               className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition ${
                 active === theme.id

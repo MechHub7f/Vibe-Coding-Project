@@ -63,7 +63,7 @@ async function fetchSeries(seriesId: string): Promise<SeriesPoint[]> {
 export async function getFuelSnapshot(): Promise<FuelSnapshot> {
   return cached("fuel", DATA_TTL_MS, async () => {
     if (!USE_LIVE_DATA || !EIA_API_KEY) {
-      return fuelFixture as FuelSnapshot;
+      return { ...(fuelFixture as FuelSnapshot), isSample: true };
     }
 
     try {
@@ -89,10 +89,11 @@ export async function getFuelSnapshot(): Promise<FuelSnapshot> {
         },
         source: "U.S. Energy Information Administration (EIA)",
         retrievedAt: new Date().toISOString(),
+        isSample: false,
       };
     } catch (error) {
       console.warn("EIA fetch failed, serving fixture data.", error);
-      return fuelFixture as FuelSnapshot;
+      return { ...(fuelFixture as FuelSnapshot), isSample: true };
     }
   });
 }
