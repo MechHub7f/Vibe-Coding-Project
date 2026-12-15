@@ -147,9 +147,25 @@ export default async function FuelPage() {
 
       <FuelCalculator gasoline={gasoline} diesel={diesel} />
 
-      <p className="text-xs text-text-faint">
-        Source: {fuel.source} · data through {dataAsOf}.
-      </p>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-text-faint">
+        <p>
+          Source: {fuel.source} · data through {dataAsOf}.
+        </p>
+        <a
+          href="/api/fuel/export"
+          download
+          className="text-text-secondary underline hover:text-text-primary"
+        >
+          Download CSV
+        </a>
+        <a
+          href="/api/fuel/export?format=json"
+          download
+          className="text-text-secondary underline hover:text-text-primary"
+        >
+          JSON
+        </a>
+      </div>
     </div>
   );
 }

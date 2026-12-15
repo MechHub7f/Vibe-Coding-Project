@@ -20,6 +20,8 @@ export type FuelSnapshot = {
   diesel: FuelSeries;
   source: string;
   retrievedAt: string;
+  /** True when this snapshot is committed fixture data rather than a live provider feed. */
+  isSample?: boolean;
 };
 
 export type Verdict = "good" | "wait" | "neutral";
