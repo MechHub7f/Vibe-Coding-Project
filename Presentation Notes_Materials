@@ -1,0 +1,12 @@
+#FINAL PRESENTATION MATERIALS FOR COMPUTING FUNDAMENTALS###
+
+- Our application is a simple dashboard providing information on fuel prices, stock information, weather and news. It uses API keys for the fuel, stock and weather information. 
+  The news is API keyless and comes from an RSS feed. This is a very simple application designed for convenience for these specific topics. 
+
+- Demo: https://tales-encourage-verse-sci.trycloudflare.com/, github repo: https://github.com/MechHub7f/Vibe-Coding-Project.git
+
+- Challenges involved encountering bugs mostly but also the limited information we are able to display on a web application even if just for demo purposes. The stocks page uses 
+  sample information due to these limitations, as we could get in trouble if we forced the actual stock tracking information onto our web application. Bugs mainly revolved around
+  HTML/CSS errors which were fixed using our agent, sometimes that resulted in more bugs so I attempted switching my model which worked. 
+
+- Christian and I were working on the same things in the project, no specific role was designated for either of us. 
